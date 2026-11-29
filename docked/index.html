@@ -2033,6 +2033,130 @@ simple:'Le journal dit qui a lu un Secret, qui s’est vu refuser l’accès, qu
 p:'Essai réel : une lecture du Secret avant par alice est notée Metadata, code 403, décision forbid ; la suppression du Deployment jetable est notée RequestResponse, avec la requête et la réponse.'}]});
 
 
+LT({id:'noeuds',ch:3,after:'plan-de-controle',t:'Les nœuds',sub:'Les machines qui font réellement tourner les pods.',min:8,lvl:'Débutant',
+learn:['Dire ce qu’est un nœud et la différence entre plan de contrôle et nœud de travail','Nommer ce qui tourne sur chaque nœud','Expliquer comment une machine rejoint le cluster','Lire un objet Node : adresses, capacité, labels, état','Mettre un nœud de côté avec cordon et drain'],
+nodes:[
+N('cp',0,0,4.2,3.4,.3,'ink','Plan de contrôle',{lp:'top',pos:'front'}),
+N('api',1.3,1,1.6,1.6,1.3,'violet','kube-apiserver',{z:.3,kk:'server'}),
+N('w1',6,0,5.2,3.4,.3,'slate','Nœud vm',{lp:'top',pos:'front',kk:'machine'}),
+N('kl',6.4,.5,1.1,1.1,1,'teal','kubelet',{z:.3,kk:'gear'}),
+N('rt',8,.5,1.1,1.1,1,'gray','containerd',{z:.3,kk:'gear'}),
+N('kp',9.6,.5,1.1,1.1,1,'green','kube-proxy',{z:.3,kk:'gear'}),
+N('p1',6.8,2.1,.8,.8,.8,'orange','pod',{z:.3,kk:'pod'}),
+N('p2',8.2,2.1,.8,.8,.8,'orange','pod',{z:.3,kk:'pod'}),
+N('p3',9.6,2.1,.8,.8,.8,'orange','pod',{z:.3,kk:'pod'}),
+N('w2',6,4.6,5.2,2.6,.3,'slate','Nouvelle machine',{lp:'top',pos:'front',kk:'machine'}),
+N('kl2',6.4,5.1,1.1,1.1,1,'teal','kubelet',{z:.3,kk:'gear'}),
+N('obj',1.3,4.6,1.3,1.3,1.2,'yellow','objet Node',{kk:'doc'}),
+N('lease',3.2,4.6,1.2,1.2,1.1,'yellow','Lease',{kk:'doc'})],
+steps:[
+{k:'co',t:'Une machine du cluster',show:['cp','api','w1','p1','p2','p3'],hl:['w1'],
+simple:'Un nœud est une machine du cluster. C’est lui qui fait tourner les applications, dans des pods.',
+p:'Un nœud est une machine, physique ou virtuelle, gérée par le plan de contrôle. Le plan de contrôle décide ; les nœuds exécutent. Pour apprendre, une seule machine peut tout faire : ici, le nœud vm porte aussi le plan de contrôle.'},
+{k:'me',t:'Ce qui tourne sur un nœud',add:['kl','rt','kp'],hl:['kl','rt','kp'],flows:[['api','kl','ctl'],['kl','rt','ctl']],
+simple:'Trois programmes : le kubelet reçoit les ordres, le moteur de conteneurs lance les conteneurs, kube-proxy s’occupe du réseau des Services.',
+p:'Le kubelet suit les pods affectés à son nœud et les fait lancer par le runtime de conteneurs (containerd, CRI-O). kube-proxy, facultatif, pose les règles réseau des Services. Les applications ne tournent que dans des pods, jamais directement sur le nœud.'},
+{k:'me',t:'Rejoindre le cluster',add:['w2','kl2','obj'],hl:['kl2','obj'],flows:[['kl2','api','req'],['api','obj','data']],
+simple:'Une nouvelle machine se présente d’elle-même au cluster : son kubelet s’enregistre, et un objet Node apparaît.',
+code:sh('# kubeadm, sur la nouvelle machine\n$ kubeadm join <hôte-du-plan-de-contrôle>:<port> --token <jeton> \\\n    --discovery-token-ca-cert-hash sha256:<empreinte>\n# k3s, sur la nouvelle machine\n$ curl -sfL https://get.k3s.io | K3S_URL=https://<serveur>:6443 K3S_TOKEN=<jeton> sh -'),
+p:'Par défaut, le kubelet s’enregistre lui-même auprès de l’API server : il crée l’objet Node qui représente sa machine. On donne à la machine l’adresse du plan de contrôle et un jeton pour prouver qu’elle a le droit d’entrer.'},
+{k:'co',t:'L’objet Node',rm:['w2','kl2'],hl:['obj'],stats:[['Capacité mémoire','8 216 208 Ki'],['Allouable','8 113 808 Ki'],['Pods max','110']],
+simple:'Le cluster garde une fiche par nœud : ses adresses, ses ressources, ses labels et son état.',
+code:sh('$ kubectl get nodes -o wide     # extrait\nNAME   STATUS   ROLES           VERSION        INTERNAL-IP   CONTAINER-RUNTIME\nvm     Ready    control-plane   v1.37.2+k3s1   192.0.2.2     containerd://2.3.7-k3s1'),
+p:'kubectl describe node montre la fiche complète. Capacity est le total de la machine ; Allocatable, ce qui reste pour les pods une fois retirées les réserves. Les labels (nom, système, rôle, zone) servent au placement des pods.'},
+{k:'me',t:'Le signal de vie',add:['lease'],hl:['lease'],flows:[['kl','lease','ctl'],['kl','api','ctl']],stats:null,
+simple:'Le kubelet donne des nouvelles régulièrement. Sans nouvelles, le nœud est déclaré injoignable.',
+p:'Le kubelet met à jour l’état du nœud et renouvelle son Lease. Un objet Node créé à la main, sans kubelet derrière, le montre : Unknown dès sa création, puis NotReady avec les taints unreachable une fois le délai de grâce passé.'},
+{k:'ca',t:'Mettre un nœud de côté',rm:['lease','obj'],hl:['w1'],ghost:['p3'],
+simple:'Avant une maintenance, on marque le nœud pour qu’il ne reçoive plus de pods, puis on le vide proprement.',
+code:sh('$ kubectl cordon vm       # plus de nouveaux pods\n$ kubectl drain vm --ignore-daemonsets --delete-emptydir-data   # vider\n$ kubectl uncordon vm     # rouvrir'),
+p:'cordon rend le nœud non planifiable : les pods en place continuent, les nouveaux restent Pending. drain fait en plus partir les pods, en respectant leur arrêt propre et les PodDisruptionBudgets. uncordon remet le nœud en service.'}]});
+
+
+LT({id:'namespaces-k8s',ch:3,after:'objets-kubectl',t:'Les namespaces Kubernetes',sub:'Ranger les objets d’un même cluster par équipe, projet ou environnement.',min:7,lvl:'Débutant',
+learn:['Dire à quoi sert un namespace Kubernetes, et ce qu’il ne fait pas','Connaître les quatre namespaces de départ','Choisir le namespace d’une commande ou d’un contexte','Joindre un Service d’un autre namespace','Distinguer objets rangés dans un namespace et objets du cluster entier'],
+nodes:[
+N('cl',0,0,11,7.4,.3,'ink','Cluster',{lp:'top',pos:'front'}),
+N('nsa',.5,.6,4.6,2.8,.3,'teal','namespace equipe-a',{z:.3,lp:'top',pos:'front'}),
+N('nsb',6,.6,4.6,2.8,.3,'violet','namespace equipe-b',{z:.3,lp:'top',pos:'front'}),
+N('wa',1,1.2,1.1,1.1,1,'orange','web',{z:.6,kk:'pod'}),
+N('sa',2.8,1.2,1.1,1.1,1,'blue','Service web',{z:.6,kk:'hub'}),
+N('wb',6.5,1.2,1.1,1.1,1,'orange','web',{z:.6,kk:'pod'}),
+N('sb',8.3,1.2,1.1,1.1,1,'blue','Service web',{z:.6,kk:'hub'}),
+N('nsd',.5,4.2,3.2,2.6,.3,'slate','default',{z:.3,lp:'top',pos:'front'}),
+N('nss',4.2,4.2,3.2,2.6,.3,'gray','kube-system',{z:.3,lp:'top',pos:'front'}),
+N('dns',4.8,4.8,1,1,1,'yellow','CoreDNS',{z:.6,kk:'gear'}),
+N('node',8.2,4.4,1.4,1.4,1.2,'green','nœud vm',{z:.3,kk:'machine'}),
+N('pv',9.4,6,1,1,.8,'gray','PersistentVolume',{z:.3,kk:'db'})],
+steps:[
+{k:'pb',t:'Un seul cluster, plusieurs équipes',show:['cl','wa','wb'],bad:['wb'],
+simple:'Deux équipes veulent chacune une application nommée web dans le même cluster : sans rangement, les noms se marchent dessus.',
+p:'Dans un cluster partagé, deux équipes, ou deux environnements, finissent par vouloir le même nom. Il faut aussi pouvoir donner des droits et des limites par équipe, sans tout mélanger.'},
+{k:'co',t:'Un espace pour les noms',add:['nsa','nsb','sa','sb'],set:{},hl:['nsa','nsb'],
+simple:'Un namespace est un espace de rangement : un nom doit être unique dans son namespace, mais deux namespaces peuvent avoir le même nom.',
+code:sh('$ kubectl get deployments --all-namespaces     # extrait\nNAMESPACE     NAME      READY   UP-TO-DATE   AVAILABLE   AGE\nequipe-a      web       1/1     1            1           5s\nequipe-b      web       1/1     1            1           4s'),
+p:'Un namespace isole des groupes d’objets dans un même cluster. Les noms sont uniques par namespace ; un objet n’appartient qu’à un seul namespace, et les namespaces ne s’imbriquent pas. Essai réel : un Deployment web dans equipe-a et un autre dans equipe-b.'},
+{k:'me',t:'Les namespaces de départ',add:['nsd','nss','dns'],hl:['nsd','nss'],
+simple:'Un cluster neuf a déjà quatre namespaces : default pour commencer, et trois réservés à Kubernetes.',
+code:sh('$ kubectl get namespaces\nNAME              STATUS   AGE\ndefault           Active   8h\nkube-node-lease   Active   8h\nkube-public       Active   8h\nkube-system       Active   8h'),
+p:'default sert quand on ne précise rien ; kube-system contient les objets du système (ici CoreDNS) ; kube-node-lease, les Leases des nœuds ; kube-public est lisible par tous. La documentation déconseille le préfixe kube- pour ses propres namespaces, et default en production.'},
+{k:'me',t:'Choisir son namespace',hl:['nsa'],
+simple:'Chaque commande vise un namespace : celui qu’on précise avec -n, sinon celui du contexte, sinon default.',
+code:sh('$ kubectl get pods -n equipe-a\n$ kubectl get pods --all-namespaces            # ou -A\n$ kubectl config set-context --current --namespace=equipe-b'),
+p:'-n choisit le namespace d’une commande, -A les montre tous. Le contexte du kubeconfig peut garder un namespace par défaut. Dans un fichier YAML, le champ metadata.namespace range l’objet.'},
+{k:'me',t:'D’un namespace à l’autre',hl:['sb'],flows:[['wa','sa','req'],['wa','sb','req'],['dns','wa','ctl']],
+simple:'Un nom court trouve le Service de son propre namespace ; pour un autre namespace, on ajoute son nom.',
+code:sh('$ kubectl -n equipe-a exec client -- busybox wget -q -O- http://web:8080\nhello from web-7dd887db9b-7wd7z\n$ kubectl -n equipe-a exec client -- busybox wget -q -O- http://web.equipe-b:8080\nhello from web-7dd887db9b-mtbnk'),
+p:'Le DNS du cluster nomme chaque Service <service>.<namespace>.svc.cluster.local. Un nom court se complète avec le namespace du client. Le second appel montre aussi qu’un namespace ne coupe pas le réseau : sans NetworkPolicy, tout le monde se parle.'},
+{k:'no',t:'Ce qui n’est pas rangé',add:['node','pv'],hl:['node','pv'],
+simple:'Certains objets appartiennent au cluster entier : les nœuds, les volumes persistants, et les namespaces eux-mêmes.',
+code:sh('$ kubectl api-resources --namespaced=false     # extrait\nNAME                SHORTNAMES   APIVERSION   NAMESPACED   KIND\nnamespaces          ns           v1           false        Namespace\nnodes               no           v1           false        Node\npersistentvolumes   pv           v1           false        PersistentVolume'),
+p:'Pods, Services, Deployments, Secrets sont rangés dans un namespace ; Nodes, PersistentVolumes et Namespaces non. Supprimer un namespace supprime tout ce qu’il contient. Quotas, droits RBAC et NetworkPolicies s’appliquent par namespace.'}]});
+
+LT({id:'deployment',ch:3,after:'pods',t:'Deployment et ReplicaSet',sub:'Faire tourner une application sans état, en plusieurs exemplaires, et la mettre à jour.',min:8,lvl:'Débutant',
+learn:['Expliquer pourquoi on ne crée pas de pods seuls','Lire les trois parties d’un Deployment : réplicas, sélecteur, modèle','Dire ce que fait le ReplicaSet et comment il retrouve ses pods','Faire la différence entre changer le nombre et changer le modèle','Savoir ce qu’il ne faut pas modifier'],
+nodes:[
+N('dep',0,2.2,1.5,1.5,1.3,'blue','Deployment web',{kk:'doc'}),
+N('rs1',3.4,.6,1.4,1.4,1.1,'violet','ReplicaSet v1',{kk:'gear'}),
+N('rs2',3.4,4.2,1.4,1.4,1.1,'teal','ReplicaSet v2',{kk:'gear'}),
+N('p1',6.6,0,.9,.9,1,'orange','pod',{kk:'pod'}),
+N('p2',7.8,0,.9,.9,1,'orange','pod',{kk:'pod'}),
+N('p3',9,0,.9,.9,1,'orange','pod',{kk:'pod'}),
+N('p4',6.6,1.6,.9,.9,1,'orange','pod',{kk:'pod'}),
+N('p5',7.8,1.6,.9,.9,1,'orange','pod',{kk:'pod'}),
+N('q1',6.6,3.8,.9,.9,1,'green','pod v2',{kk:'pod'}),
+N('q2',7.8,3.8,.9,.9,1,'green','pod v2',{kk:'pod'}),
+N('q3',9,3.8,.9,.9,1,'green','pod v2',{kk:'pod'}),
+N('q4',6.6,5.4,.9,.9,1,'green','pod v2',{kk:'pod'}),
+N('q5',7.8,5.4,.9,.9,1,'green','pod v2',{kk:'pod'}),
+N('solo',0,-.4,1,1,1,'gray','pod seul',{kk:'pod'})],
+steps:[
+{k:'pb',t:'Un pod seul ne revient pas',show:['solo'],bad:['solo'],
+simple:'Un pod créé à la main disparaît pour de bon s’il est supprimé ou si son nœud tombe : personne ne le recrée.',
+code:sh('$ kubectl -n demo run seul --image=web:1.0\n$ kubectl -n demo delete pod seul\n$ kubectl -n demo get pods\nNo resources found in demo namespace.'),
+p:'Un pod est jetable. Créé seul, il n’a aucun gardien : une suppression, un nœud perdu, et l’application s’arrête. Pour une application qui doit rester disponible, on décrit plutôt combien de pods on veut, et un contrôleur s’en charge.'},
+{k:'co',t:'Le Deployment décrit l’état voulu',rm:['solo'],add:['dep'],hl:['dep'],
+simple:'Un Deployment dit : « je veux 3 pods faits sur ce modèle ». Kubernetes s’en occupe ensuite.',
+code:ym('apiVersion: apps/v1\nkind: Deployment\nmetadata: {name: web, namespace: demo}\nspec:\n  replicas: 3                 # combien\n  selector:\n    matchLabels: {app: web}   # lesquels sont à moi\n  template:                   # le modèle de pod\n    metadata: {labels: {app: web}}\n    spec:\n      containers:\n      - {name: web, image: web:1.0}'),
+p:'Trois parties : replicas, le nombre de pods voulus ; selector, les labels qui désignent ses pods ; template, le modèle de pod à fabriquer. La documentation présente le Deployment comme l’objet qui gère les pods d’une application, en général sans état.'},
+{k:'me',t:'Le ReplicaSet tient le nombre',add:['rs1','p1','p2','p3'],hl:['rs1'],links:[['dep','rs1','possède'],['rs1','p1','possède']],
+simple:'Le Deployment crée un ReplicaSet, qui crée les pods et en recrée un dès qu’il en manque.',
+code:sh('$ kubectl -n demo get rs,pods --show-labels     # extrait\nreplicaset.apps/web-687b9b4fc5   3   3   3   app=web,pod-template-hash=687b9b4fc5\npod/web-687b9b4fc5-9hcld   1/1   Running   app=web,pod-template-hash=687b9b4fc5'),
+p:'Le ReplicaSet maintient un nombre stable de pods identiques. Chaque objet note son propriétaire (ownerReferences) : pod → ReplicaSet web-687b9b4fc5 → Deployment web. Essai réel : un pod supprimé est remplacé en quelques secondes.'},
+{k:'me',t:'Changer le nombre',add:['p4','p5'],hl:['p4','p5'],stats:[['Réplicas','3 → 5'],['Révisions','1']],
+simple:'Passer de 3 à 5 pods ne change que le nombre : même modèle, même ReplicaSet.',
+code:sh('$ kubectl -n demo scale deploy web --replicas=5\n$ kubectl -n demo get rs\nNAME             DESIRED   CURRENT   READY   AGE\nweb-687b9b4fc5   5         5         5       7s'),
+p:'scale modifie seulement replicas. Le même ReplicaSet ajoute deux pods, et l’historique reste à une révision : d’après la documentation, seule une modification du modèle crée une nouvelle révision.'},
+{k:'me',t:'Changer le modèle',add:['rs2','q1','q2','q3','q4','q5'],ghost:['p1','p2','p3','p4','p5'],hl:['rs2'],links:[['dep','rs2','possède']],stats:[['ReplicaSets','v1 : 0, v2 : 5'],['Révisions','2']],
+simple:'Changer l’image change le modèle : le Deployment crée un nouveau ReplicaSet et y fait passer les pods.',
+code:sh('$ kubectl -n demo set image deploy/web web=web:2.0\n$ kubectl -n demo get rs\nNAME             DESIRED   CURRENT   READY   AGE\nweb-5f6bbb5dd    5         5         5       2s\nweb-687b9b4fc5   0         0         0       9s'),
+p:'Toute modification du template (image, labels, variables) déclenche une mise à jour : un nouveau ReplicaSet monte pendant que l’ancien descend à zéro. L’ancien est gardé pour revenir en arrière ; par défaut, 10 anciens ReplicaSets sont conservés.'},
+{k:'no',t:'Ce qu’on ne touche pas',hl:['dep'],
+simple:'On modifie le Deployment, jamais ses ReplicaSets ; et son sélecteur ne change plus une fois créé.',
+code:sh('$ kubectl -n demo patch deploy web --type=merge -p \'{"spec":{"selector":{"matchLabels":{"app":"autre"}}}}\'\nThe Deployment "web" is invalid:\n* spec.selector: Invalid value: {"matchLabels":{"app":"autre"}}: field is immutable'),
+p:'La documentation demande de ne pas gérer les ReplicaSets d’un Deployment, ni de modifier le label pod-template-hash. Le sélecteur est figé après la création. Pour une application avec état, on préfère un StatefulSet.'}]});
+
+
 /* order: insert each new lesson after / before its neighbour */
 {LS.forEach((l,i)=>l.pos=i);LS.push(...L3);const pos=id=>{const l=LS.find(x=>x.id===id);return l?l.pos:1e6};
  L3.forEach((l,i)=>{l.pos=l.after?pos(l.after)+.5+i*.001:l.before?pos(l.before)-.5+i*.001:1e5+i});
@@ -2168,7 +2292,7 @@ for(const l of LS)l.ch+=1;CH.unshift('Histoire et contexte');LS.unshift(...HIST)
 ['Fondamentaux',['conteneur-ou-vm','namespaces','cgroups']],
 ['Images',['couches','dockerfile-cache','registres']],
 ['Réseau des conteneurs',['bridge-veth','publier-port','compose']],
-['Kubernetes',['plan-de-controle','objets-kubectl','reconciliation','pods','charges','scheduler']],
+['Kubernetes',['plan-de-controle','noeuds','objets-kubectl','namespaces-k8s','reconciliation','pods','deployment','charges','scheduler']],
 ['Exposer',['reseau-pods','services','ingress','gateway-api']],
 ['Configurer et stocker',['config-secrets','stockage']],
 ['Ressources et mise à l’échelle',['requests-limits','placement','autoscaling','autoscaling-avance']],
@@ -2534,7 +2658,7 @@ bridge:G('Bridge','Un commutateur (switch) virtuel dans le noyau, qui relie entr
 internet:G('Internet','Le réseau mondial qui relie entre eux tous les réseaux.',['Internet']),
 cluster:G('Cluster','Un ensemble de machines que Kubernetes gère comme une seule grande machine.',['cluster','clusters']),
 kubernetes:G('Kubernetes','Le système qui orchestre des conteneurs sur plusieurs machines : il décide où ils tournent, les relance, les met à jour et les relie entre eux.',['Kubernetes'],'La capitainerie d’un port, qui gère quais, grues et navires.'),
-noeud:G('Nœud','Une machine, physique ou virtuelle, d’un cluster Kubernetes, sur laquelle tournent des pods.',['nœud','nœuds'],'Un quai du port.','kubectl get nodes'),
+noeud:G('Nœud','Une machine, physique ou virtuelle, d’un cluster Kubernetes. Son kubelet y fait tourner les pods avec le runtime de conteneurs ; le plan de contrôle la représente par un objet Node.',['nœud','nœuds'],'Un quai du port.','kubectl get nodes'),
 plan:G('Plan de contrôle','Les composants qui pilotent le cluster : kube-apiserver, etcd, scheduler, controller-manager.',['plan de contrôle','control plane'],'La capitainerie.'),
 apiserver:G('kube-apiserver','Le point d’entrée unique de Kubernetes : toutes les demandes passent par lui ; il vérifie les droits et enregistre les objets.',['kube-apiserver','API server','l’API de Kubernetes'],'Le guichet de la capitainerie.'),
 etcd:G('etcd','La base de données clé-valeur où Kubernetes stocke tout l’état du cluster.',['etcd'],'Le registre officiel de la capitainerie.'),
@@ -3034,6 +3158,9 @@ Object.assign(EXO,{
 
 
 Object.assign(GMAP,{
+'namespaces-k8s':{cl:'cluster',nsa:'namespace',nsb:'namespace',wa:'pod',sa:'service',wb:'pod',sb:'service',nsd:'namespace',nss:'namespace',dns:'dns',node:'noeud',pv:'pv'},
+'deployment':{dep:'deployment',rs1:'replicaset',rs2:'replicaset',p1:'pod',p2:'pod',p3:'pod',p4:'pod',p5:'pod',q1:'pod',q2:'pod',q3:'pod',q4:'pod',q5:'pod',solo:'pod'},
+'noeuds':{cp:'plan',api:'apiserver',w1:'noeud',kl:'kubelet',rt:'runtime',kp:'kubeproxy',p1:'pod',p2:'pod',p3:'pod',w2:'noeud',kl2:'kubelet',obj:'objet',lease:'lease'},
 'compose':{dev:'equipe',file:'compose',net:'bridge',db:'conteneur',api:'conteneur',vol:'volume',host:'port'},
 'blue-green-canari':{svc:'service',blue:'bluegreen',green:'bluegreen',b1:'pod',b2:'pod',b3:'pod',g1:'canari',g2:'pod',g3:'pod'},
 'depanner-reseau':{cli:'pod',dns:'dns',svc:'service',es:'eps',p1:'pod',p2:'pod',np:'networkpolicy'},
@@ -3072,6 +3199,36 @@ Object.assign(EXO,{
 'depanner-noeud':[['Lire les conditions d’un nœud','kubectl describe node NOEUD | sed -n \'/^Conditions:/,/^Addresses:/p\'','Ready, MemoryPressure, DiskPressure, PIDPressure'],['Vérifier l’API server','kubectl get --raw \'/readyz?verbose\'','Une ligne [+] par vérification, puis readyz check passed']],
 'versions-api':[['Lister les versions servies','kubectl api-versions','Une ligne groupe/version par API'],['Repérer les API dépréciées utilisées','kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis','Une ligne par API dépréciée appelée, ou rien']],
 'chiffrement-audit':[['Rechiffrer tous les Secrets (administrateur)','kubectl get secrets --all-namespaces -o json | kubectl replace -f -','Une ligne replaced par Secret'],['Voir l’état du chiffrement sur k3s','k3s secrets-encrypt status','Encryption Status: Enabled et la clé active']]});
+Object.assign(QUIZ,{'noeuds':[
+['Qu’est-ce qu’un nœud dans Kubernetes ?',['Une machine, physique ou virtuelle, qui fait tourner des pods','Un conteneur particulier','Un fichier de configuration du cluster'],0,'La documentation le définit comme une machine virtuelle ou physique, gérée par le plan de contrôle, qui contient les services nécessaires pour faire tourner des pods.'],
+['Quel composant d’un nœud reçoit les pods à faire tourner et les fait lancer ?',['Le kubelet','kube-proxy','etcd'],0,'Le kubelet suit les pods affectés à son nœud et les fait lancer par le runtime de conteneurs.'],
+['Que fait kubectl cordon ?',['Il empêche de placer de nouveaux pods sur le nœud, sans toucher à ceux qui tournent','Il arrête le nœud','Il supprime tous les pods du nœud'],0,'Essai réel : les deux pods en place sont restés Running, le nouveau est resté Pending (« node(s) were unschedulable »).'],
+['Quelle est la différence entre Capacity et Allocatable ?',['Allocatable est ce qui reste pour les pods après les réserves du système','Ce sont deux noms pour la même chose','Allocatable est la capacité future du nœud'],0,'Le kubelet calcule Allocatable en retirant de Capacity les réserves (kubeReserved, systemReserved) et les seuils d’éviction.']]});
+Object.assign(EXO,{'noeuds':[
+['Lister les nœuds avec leurs adresses et leur runtime','kubectl get nodes -o wide','Une ligne par nœud : STATUS, ROLES, INTERNAL-IP, CONTAINER-RUNTIME'],
+['Lire la fiche d’un nœud','kubectl describe node NOEUD','Labels, Addresses, Capacity, Allocatable, Conditions, pods en cours'],
+['Afficher un label en colonne','kubectl get nodes -L kubernetes.io/os','Une colonne OS avec la valeur du label pour chaque nœud'],
+['Mettre un nœud de côté puis le rouvrir','kubectl cordon NOEUD ; kubectl get nodes ; kubectl uncordon NOEUD','STATUS Ready,SchedulingDisabled, puis Ready']]});
+Object.assign(QUIZ,{'namespaces-k8s':[
+['Deux Deployments peuvent-ils s’appeler web dans le même cluster ?',['Oui, s’ils sont dans deux namespaces différents','Non, jamais','Oui, même dans le même namespace'],0,'Les noms sont uniques par namespace, pas dans tout le cluster (vérifié avec equipe-a et equipe-b).'],
+['Un pod de equipe-a peut-il joindre le Service web de equipe-b ?',['Oui, avec le nom web.equipe-b, sauf NetworkPolicy','Non, les namespaces coupent le réseau','Seulement avec l’adresse IP'],0,'Un namespace n’isole pas le réseau ; un nom court ne trouve que le Service du namespace du client.'],
+['Lequel de ces objets n’est rangé dans aucun namespace ?',['Un Node','Un Pod','Un Secret'],0,'Nodes, PersistentVolumes et Namespaces appartiennent au cluster entier (kubectl api-resources --namespaced=false).'],
+['Que fait kubectl delete namespace equipe-b ?',['Il supprime tout ce que contient le namespace','Il ne supprime que le namespace vide','Il déplace les objets dans default'],0,'La documentation l’avertit : la suppression emporte tout ce qui est dans le namespace.']],
+'deployment':[
+['Que se passe-t-il si on supprime un pod géré par un Deployment ?',['Le ReplicaSet en recrée un','Le Deployment est supprimé aussi','Rien : il faut le recréer à la main'],0,'Le ReplicaSet maintient le nombre de pods demandé (vérifié : un nouveau pod en quelques secondes).'],
+['Comment le ReplicaSet reconnaît-il ses pods ?',['Par son sélecteur de labels','Par le nom des pods','Par leur adresse IP'],0,'Le sélecteur (ici app=web, plus pod-template-hash) désigne les pods ; ownerReferences note le propriétaire.'],
+['Quelle action crée une nouvelle révision du Deployment ?',['Changer l’image du modèle de pod','Passer de 3 à 5 réplicas','Ajouter un label au Deployment lui-même'],0,'Seule une modification de spec.template déclenche une mise à jour et une révision (vérifié : scale laisse 1 révision, set image en crée une 2e).'],
+['Peut-on modifier le sélecteur d’un Deployment existant ?',['Non, il est figé après la création','Oui, à tout moment','Oui, mais seulement avec scale'],0,'Essai réel : « field is immutable ». Pour en changer, il faut recréer le Deployment.']]});
+Object.assign(EXO,{'namespaces-k8s':[
+['Lister les namespaces','kubectl get namespaces','default, kube-node-lease, kube-public, kube-system et les vôtres'],
+['Voir les pods de tous les namespaces','kubectl get pods -A','Une colonne NAMESPACE en tête'],
+['Changer le namespace par défaut du contexte','kubectl config set-context --current --namespace=NOM','Context "…" modified ; kubectl get pods vise ensuite ce namespace'],
+['Lister les ressources du cluster entier','kubectl api-resources --namespaced=false','Namespace, Node, PersistentVolume…']],
+'deployment':[
+['Voir la chaîne Deployment → ReplicaSet → pods','kubectl get deploy,rs,pods --show-labels','Les pods portent app=… et pod-template-hash=…'],
+['Changer le nombre de pods','kubectl scale deploy NOM --replicas=5','deployment.apps/NOM scaled, même ReplicaSet'],
+['Changer l’image','kubectl set image deploy/NOM CONTENEUR=IMAGE','Un nouveau ReplicaSet, l’ancien à 0'],
+['Voir l’historique des révisions','kubectl rollout history deploy NOM','Une ligne par modification du modèle de pod']]});
 
 for(const les of LS){les.quiz=QUIZ[les.id]||[];les.exo=EXO[les.id]||[]}
 /* ---------- which shape for which element ---------- */
@@ -4081,7 +4238,7 @@ pre:['conteneur-ou-vm'],
 refs:[['Kubernetes : Components','https://kubernetes.io/docs/concepts/overview/components/'],['Kubernetes : Controlling Access to the API','https://kubernetes.io/docs/concepts/security/controlling-access/'],['Kubernetes : API concepts (watch, resourceVersion)','https://kubernetes.io/docs/reference/using-api/api-concepts/'],['etcd : FAQ','https://etcd.io/docs/v3.6/faq/'],['Kubernetes : Leases','https://kubernetes.io/docs/concepts/architecture/leases/'],['Kubernetes : Controllers','https://kubernetes.io/docs/concepts/architecture/controller/'],['Kubernetes : Static Pods','https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/'],['Kubernetes : Container Runtime Interface','https://kubernetes.io/docs/concepts/containers/cri/'],['Kubernetes : Server-Side Apply','https://kubernetes.io/docs/reference/using-api/server-side-apply/'],['K3s : datastore','https://docs.k3s.io/datastore']],
 read:[
 {s:0,h:'Qui décide de quoi ?',b:[
-'Des dizaines de machines, des centaines de conteneurs. Il faut quelqu’un pour choisir où chaque conteneur tourne, le relancer quand il tombe, et se souvenir de ce qui doit exister. Dans Kubernetes, ce rôle est tenu par le plan de contrôle (control plane) ; les machines qui font tourner les applications s’appellent les nœuds (nodes).',
+'Des dizaines de machines, des centaines de conteneurs. Il faut quelqu’un pour choisir où chaque conteneur tourne, le relancer quand il tombe, et se souvenir de ce qui doit exister. Dans Kubernetes, ce rôle est tenu par le plan de contrôle (control plane) ; les machines qui font tourner les applications s’appellent les nœuds (nodes), présentés en détail dans la leçon suivante ({@noeuds}).',
 {table:[['Composant','Rôle, d’après la documentation'],['kube-apiserver','le serveur qui expose l’API HTTP de Kubernetes'],['etcd','la base clé-valeur, cohérente et hautement disponible, de toutes les données de l’API'],['kube-scheduler','cherche les pods pas encore placés et leur choisit un nœud'],['kube-controller-manager','fait tourner les contrôleurs, qui mettent en œuvre le comportement de l’API'],['cloud-controller-manager (facultatif)','fait le lien avec le fournisseur cloud'],['kubelet (sur chaque nœud)','s’assure que les pods tournent, avec leurs conteneurs'],['kube-proxy (facultatif, sur chaque nœud)','maintient les règles réseau qui font marcher les Services'],['runtime de conteneurs (sur chaque nœud)','fait tourner les conteneurs, par exemple containerd']]},
 'Les exemples de ce chapitre ont été lancés sur un vrai cluster k3s 1.37, une distribution légère qui tient sur une machine :',
 {code:sh('$ kubectl get nodes -o wide     # extrait\nNAME   STATUS   ROLES           AGE   VERSION        CONTAINER-RUNTIME\nvm     Ready    control-plane   51s   v1.37.2+k3s1   containerd://2.3.7-k3s1')}]},
@@ -4153,7 +4310,7 @@ read:[
 {s:1,h:'Les quatre champs obligatoires',b:[
 'Un fichier Kubernetes, appelé manifeste, est en général écrit en YAML. Il doit toujours contenir quatre champs :',
 {code:ym('apiVersion: apps/v1      # groupe et version de l’API\nkind: Deployment         # le type d’objet\nmetadata:                # son identité\n  name: web\n  labels: {app: web}\nspec:                    # l’état voulu\n  replicas: 3\n  selector: {matchLabels: {app: web}}\n  template:\n    metadata: {labels: {app: web}}\n    spec:\n      containers:\n      - name: web\n        image: web:1.0\n        ports: [{containerPort: 80}]')},
-{table:[['Champ','Contenu'],['apiVersion','la version de l’API utilisée : v1 pour le cœur, apps/v1 pour un Deployment'],['kind','le type d’objet'],['metadata','son identité : un name, et en option un namespace et des labels'],['spec','l’état voulu']]},
+{table:[['Champ','Contenu'],['apiVersion','la version de l’API utilisée : v1 pour le cœur, apps/v1 pour un Deployment'],['kind','le type d’objet'],['metadata','son identité : un name, et en option un namespace ({@namespaces-k8s}) et des labels'],['spec','l’état voulu']]},
 'kubectl explain donne la documentation d’un champ, directement dans le terminal :',
 {code:sh('$ kubectl explain deployment.spec.replicas\nGROUP:      apps\nKIND:       Deployment\nVERSION:    v1\n\nFIELD: replicas <integer>\n\nDESCRIPTION:\n    Number of desired pods. This is a pointer to distinguish between explicit\n    zero and not specified. Defaults to 1.')},
 {warn:'Le YAML repose sur l’indentation : des espaces, jamais de tabulation. Plusieurs objets peuvent tenir dans un même fichier, séparés par une ligne ---.'}]},
@@ -4288,7 +4445,7 @@ read:[
 'La colonne STATUS de kubectl est plus détaillée que la phase : CrashLoopBackOff ou Terminating n’en sont pas, ce sont des états affichés par kubectl.']},
 {s:5,h:'On ne crée pas de pods à la main',b:[
 'En pratique, on décrit un contrôleur qui crée et remplace les pods à notre place ({@reconciliation}) :',
-{table:[['Besoin','Objet'],['une application sans état','Deployment, qui gère un ReplicaSet, qui gère les pods'],['une identité et un disque stables par pod','StatefulSet ({@charges})'],['un pod par nœud','DaemonSet'],['une tâche qui se termine, ou à heure fixe','Job, CronJob'],['une adresse stable devant les pods','Service ({@services})']]},
+{table:[['Besoin','Objet'],['une application sans état','Deployment, qui gère un ReplicaSet, qui gère les pods ({@deployment}, leçon suivante)'],['une identité et un disque stables par pod','StatefulSet ({@charges})'],['un pod par nœud','DaemonSet'],['une tâche qui se termine, ou à heure fixe','Job, CronJob'],['une adresse stable devant les pods','Service ({@services})']]},
 'Les pods créés par un contrôleur portent une référence vers lui (ownerReferences) : supprimer le Deployment supprime ses ReplicaSets et ses pods. Valeur réelle sur un pod d’un Deployment : ReplicaSet/web-687b9b4fc5.',
 'Redimensionner sans recréer : depuis la 1.35, CPU et mémoire se changent par la sous-ressource resize. Essai réel :',
 {code:sh('$ kubectl patch pod rz --subresource resize --patch \'{"spec":{"containers":[{"name":"rz","resources":{"requests":{"cpu":"150m"},"limits":{"cpu":"300m"}}}]}}\'\npod/rz patched\n$ kubectl get pod rz -o jsonpath=\'{.status.containerStatuses[0].restartCount}\'\n0')}]}],
@@ -5444,7 +5601,7 @@ pre:['objets-kubectl','plan-de-controle'],
 refs:[['Kubernetes : Using RBAC Authorization','https://kubernetes.io/docs/reference/access-authn-authz/rbac/'],['Kubernetes : Authenticating','https://kubernetes.io/docs/reference/access-authn-authz/authentication/'],['Kubernetes : Managing Service Accounts','https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/'],['Kubernetes : Configure Service Accounts for Pods','https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/'],['Kubernetes : kube-apiserver','https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/']],
 read:[
 {s:0,h:'Des espaces séparés',b:[
-'Un namespace Kubernetes range les objets par équipe, projet ou environnement. Un nom doit seulement être unique dans son namespace, et les droits comme les quotas s’appliquent namespace par namespace ({@requests-limits}).',
+'Un namespace Kubernetes range les objets par équipe, projet ou environnement ({@namespaces-k8s}). Un nom doit seulement être unique dans son namespace, et les droits comme les quotas s’appliquent namespace par namespace ({@requests-limits}).',
 {code:sh('$ kubectl get namespaces\n$ kubectl get pods -n equipe-a')},
 {warn:'Un namespace n’isole pas le réseau : sans NetworkPolicy, les pods de deux namespaces se parlent librement (vérifié dans la leçon {@network-policy}).'},
 {note:'Ces namespaces Kubernetes ne sont pas les namespaces du noyau Linux vus au chapitre Fondamentaux : ce sont de simples dossiers logiques dans l’API.'}]},
@@ -6073,13 +6230,213 @@ frames:[
 ['Il est désormais chiffré, comme les autres.',{a:{l:'avant2|k8s:enc:aescbc:v1:',c:'ok'},m:{l:'mot de passe lisible = False',c:'ok'}}]]});
 
 
+/* Leçon « Les nœuds », ajoutée après « Le plan de contrôle » (29/11/2026).
+   Sources : kubernetes.io (sources Markdown : Nodes, Cluster Architecture, Node Status, Well-Known Labels, Annotations
+   and Taints, Reserve Compute Resources, Node-pressure Eviction, kubelet reference, Safely Drain a Node, Creating a
+   cluster with kubeadm, Taints and Tolerations) ; K3s (Quick-Start).
+   Tests réels : k3s v1.37.2, un seul nœud (vm). */
+
+X('noeuds',{
+learn:['Dire ce qu’est un nœud et la différence entre plan de contrôle et nœud de travail','Nommer ce qui tourne sur chaque nœud','Expliquer comment une machine rejoint le cluster','Lire un objet Node : adresses, capacité, labels, état','Mettre un nœud de côté avec cordon et drain'],
+pre:['plan-de-controle'],
+refs:[['Kubernetes : Nodes','https://kubernetes.io/docs/concepts/architecture/nodes/'],['Kubernetes : Cluster Architecture','https://kubernetes.io/docs/concepts/architecture/'],['Kubernetes : Node Status','https://kubernetes.io/docs/reference/node/node-status/'],['Kubernetes : Well-Known Labels, Annotations and Taints','https://kubernetes.io/docs/reference/labels-annotations-taints/'],['Kubernetes : Reserve Compute Resources (Node Allocatable)','https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/'],['Kubernetes : Safely Drain a Node','https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/'],['Kubernetes : Creating a cluster with kubeadm','https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/'],['K3s : Quick-Start (ajouter un agent)','https://docs.k3s.io/quick-start']],
+read:[
+{s:0,h:'Une machine du cluster',b:[
+'Un cluster Kubernetes, c’est un ensemble de machines. La documentation appelle nœud (node) chacune de ces machines : une machine virtuelle ou physique, gérée par le plan de contrôle ({@plan-de-controle}), qui contient ce qu’il faut pour faire tourner des pods ({@pods}).',
+{table:[['Rôle','Ce que fait la machine'],['plan de contrôle','décide : stocke l’état du cluster, choisit où placer les pods, surveille'],['nœud de travail (worker)','exécute : fait tourner les pods des applications']]},
+'Les composants du plan de contrôle peuvent tourner sur n’importe quelle machine. D’après la documentation, les outils d’installation les regroupent en général sur les mêmes machines, sans y lancer d’applications. Un cluster a d’habitude plusieurs nœuds ; pour apprendre, un seul suffit.',
+'Les exemples de ce cours tournent sur un cluster k3s d’un seul nœud, nommé vm, qui joue les deux rôles :',
+{code:sh('$ kubectl get nodes\nNAME   STATUS   ROLES           AGE     VERSION\nvm     Ready    control-plane   7h45m   v1.37.2+k3s1')},
+{note:'Avec kubeadm, les nœuds du plan de contrôle reçoivent le taint node-role.kubernetes.io/control-plane:NoSchedule, qui écarte les pods ordinaires ({@placement}). Le nœud k3s de l’essai n’a aucun taint : il accepte aussi les applications.'}]},
+{s:1,h:'Ce qui tourne sur un nœud',b:[
+'Sur chaque nœud, la documentation cite trois composants :',
+{table:[['Composant','Rôle'],['kubelet','l’agent du nœud : il suit les pods affectés à son nœud et s’assure que leurs conteneurs tournent'],['runtime de conteneurs','le moteur qui crée les conteneurs : containerd ou CRI-O ({@conteneur-ou-vm})'],['kube-proxy (facultatif)','pose sur le nœud les règles réseau qui font marcher les Services ({@services})']]},
+{steps:['Le scheduler choisit un nœud pour un pod et l’écrit dans l’API ({@scheduler}).','Le kubelet de ce nœud voit le pod qui lui est affecté.','Il demande au runtime de télécharger l’image et de lancer les conteneurs.','Il remonte l’état du pod à l’API server.']},
+'Une application ne s’installe donc jamais directement sur un nœud : elle arrive toujours sous forme de pod. Le runtime est visible dans la colonne CONTAINER-RUNTIME :',
+{code:sh('$ kubectl get nodes -o wide     # extrait\nNAME   STATUS   ROLES           VERSION        INTERNAL-IP   OS-IMAGE             CONTAINER-RUNTIME\nvm     Ready    control-plane   v1.37.2+k3s1   192.0.2.2     Ubuntu 24.04.5 LTS   containerd://2.3.7-k3s1')},
+{note:'Avec k3s, kubelet, kube-proxy et le plan de contrôle tournent dans un seul processus, k3s. Avec kubeadm, ce sont des programmes séparés.'}]},
+{s:2,h:'Rejoindre le cluster',b:[
+'La documentation décrit deux façons d’ajouter un nœud à l’API server :',
+{table:[['Façon','Comment'],['auto-enregistrement (par défaut, recommandé)','le kubelet de la machine se présente à l’API server et crée lui-même l’objet Node'],['à la main','un administrateur crée l’objet Node ; le kubelet est lancé avec --register-node=false']]},
+'Pour s’enregistrer, le kubelet a besoin de l’adresse du plan de contrôle et d’identifiants. Les outils d’installation fournissent un jeton :',
+{code:sh('# kubeadm : commande affichée par kubeadm init, à lancer sur la nouvelle machine\n$ kubeadm join <hôte-du-plan-de-contrôle>:<port> --token <jeton> --discovery-token-ca-cert-hash sha256:<empreinte>\n\n# k3s : le jeton est dans /var/lib/rancher/k3s/server/node-token, sur le serveur\n$ curl -sfL https://get.k3s.io | K3S_URL=https://<serveur>:6443 K3S_TOKEN=<jeton> sh -')},
+'Ces deux commandes viennent de la documentation ; elles n’ont pas été lancées ici, faute de seconde machine. Ce qui a été testé : créer un objet Node à la main, sans kubelet derrière. L’objet existe, mais le nœud reste inutilisable :',
+{code:sh('$ cat machine-b.json\n{"kind":"Node","apiVersion":"v1","metadata":{"name":"machine-b","labels":{"salle":"b12"}}}\n$ kubectl create -f machine-b.json\nnode/machine-b created\n$ kubectl get nodes\nNAME        STATUS    ROLES           AGE     VERSION\nmachine-b   Unknown   <none>          0s\nvm          Ready     control-plane   7h47m   v1.37.2+k3s1')},
+'C’est ce que dit la documentation : Kubernetes garde l’objet et vérifie si un kubelet du même nom se présente ; tant que ce n’est pas le cas, le nœud est ignoré. Il faut supprimer l’objet pour que la vérification s’arrête (kubectl delete node machine-b).',
+{warn:'Deux nœuds ne peuvent pas avoir le même nom. Kubernetes considère qu’un nœud du même nom est la même machine, avec les mêmes réglages : pour remplacer ou transformer une machine, on supprime d’abord son objet Node, puis on la fait rejoindre de nouveau.'}]},
+{s:3,h:'L’objet Node',b:[
+'Chaque nœud est représenté dans l’API par un objet Node ({@objets-kubectl}). kubectl describe node en affiche la fiche. Extraits réels :',
+{code:sh('$ kubectl describe node vm     # extraits\nName:               vm\nRoles:              control-plane\nLabels:             kubernetes.io/arch=amd64\n                    kubernetes.io/hostname=vm\n                    kubernetes.io/os=linux\n                    node-role.kubernetes.io/control-plane=true\nTaints:             <none>\nUnschedulable:      false\nAddresses:\n  InternalIP:  192.0.2.2\n  Hostname:    vm\nCapacity:\n  cpu:                2\n  ephemeral-storage:  270553174016\n  memory:             8216208Ki\n  pods:               110\nAllocatable:\n  cpu:                2\n  ephemeral-storage:  265142110657\n  memory:             8113808Ki\n  pods:               110\nSystem Info:\n  Kernel Version:             6.18.44-fc-v880\n  Container Runtime Version:  containerd://2.3.7-k3s1\n  Kubelet Version:            v1.37.2+k3s1')},
+{table:[['Partie','Ce qu’elle dit'],['Addresses','InternalIP : l’adresse du nœud dans le cluster ; ExternalIP : celle joignable de l’extérieur, s’il y en a une ; Hostname'],['Capacity','le total de la machine : processeurs, mémoire, disque, nombre de pods'],['Allocatable','ce qui reste pour les pods ; le scheduler ne dépasse jamais cette valeur'],['Labels','des étiquettes, posées en partie par le kubelet (nom, système, architecture)'],['Conditions','l’état du nœud : Ready, MemoryPressure, DiskPressure, PIDPressure ({@depanner-noeud})'],['System Info','noyau, système, versions du runtime et du kubelet']]},
+'D’où vient l’écart entre Capacity et Allocatable ? Le kubelet retire de la capacité les réserves pour Kubernetes et le système (kubeReserved, systemReserved) et les seuils d’éviction. Sur le nœud de l’essai, aucune réserve n’est configurée :',
+{table:[['Ressource','Écart','Explication'],['memory','8 216 208 − 8 113 808 = 102 400 Ki = 100 Mi','le seuil d’éviction memory.available<100Mi, valeur par défaut du kubelet'],['ephemeral-storage','environ 2 % du disque','le seuil nodefs.available<2 % de ce cluster de test (10 % par défaut)'],['pods','110','la limite par défaut du kubelet (--max-pods)']]},
+'Les labels servent à choisir où placer les pods ({@placement}). Le rôle affiché dans la colonne ROLES n’est lui-même qu’un label node-role.kubernetes.io/<rôle> :',
+{code:sh('$ kubectl label node vm salle=b12\n$ kubectl get nodes -L salle\nNAME   STATUS   ROLES           AGE     VERSION        SALLE\nvm     Ready    control-plane   7h46m   v1.37.2+k3s1   b12\n$ kubectl label node vm node-role.kubernetes.io/worker=worker\n$ kubectl get nodes\nNAME   STATUS   ROLES                  AGE     VERSION\nvm     Ready    control-plane,worker   7h46m   v1.37.2+k3s1\n$ kubectl label node vm salle- node-role.kubernetes.io/worker-     # retirer les deux labels')}]},
+{s:4,h:'Le signal de vie',b:[
+'Pour savoir si un nœud est toujours là, Kubernetes compte sur deux battements de cœur envoyés par son kubelet : la mise à jour de l’état du nœud, et le renouvellement d’un objet Lease, un par nœud, dans le namespace kube-node-lease.',
+{code:sh('$ kubectl get lease -n kube-node-lease\nNAME   HOLDER   AGE\nvm     vm       7h45m')},
+'Le contrôleur des nœuds, dans le plan de contrôle, surveille ces signaux. Sans nouvelles, il passe la condition Ready à Unknown et ajoute des taints qui écartent le nœud. L’objet machine-b créé à la main, sans kubelet, le montre :',
+{code:sh('$ kubectl get nodes     # 75 secondes après la création\nNAME        STATUS     ROLES           AGE     VERSION\nmachine-b   NotReady   <none>          75s\nvm          Ready      control-plane   7h48m   v1.37.2+k3s1\n$ kubectl describe node machine-b     # extrait\nTaints:             node.kubernetes.io/unreachable:NoExecute\n                    node.kubernetes.io/unreachable:NoSchedule\n  Ready            Unknown   NodeStatusNeverUpdated   Kubelet never posted node status.')},
+'Ce qui arrive ensuite aux pods d’un nœud perdu, et comment dépanner une vraie machine, est détaillé dans la leçon Dépanner un nœud ({@depanner-noeud}).']},
+{s:5,h:'Mettre un nœud de côté',b:[
+'Avant une maintenance (mise à jour du noyau, changement de matériel), on retire le nœud du service en deux temps.',
+{table:[['Commande','Effet'],['kubectl cordon <nœud>','le nœud devient non planifiable : plus aucun nouveau pod, ceux en place continuent'],['kubectl drain <nœud>','cordon, puis fait partir les pods proprement, en respectant leur arrêt et les PodDisruptionBudgets ({@haute-dispo})'],['kubectl uncordon <nœud>','le nœud accepte de nouveau des pods']]},
+'Essai réel avec un Deployment de deux pods : après cordon, les deux pods en place tournent toujours, et le troisième, demandé ensuite, reste en attente.',
+{code:sh('$ kubectl cordon vm\nnode/vm cordoned\n$ kubectl get nodes\nNAME   STATUS                     ROLES           AGE     VERSION\nvm     Ready,SchedulingDisabled   control-plane   7h46m   v1.37.2+k3s1\n$ kubectl describe node vm | grep -E "^Taints|^Unschedulable"\nTaints:             node.kubernetes.io/unschedulable:NoSchedule\nUnschedulable:      true\n$ kubectl -n noeuds scale deploy web --replicas=3\n$ kubectl -n noeuds get pods\nNAME                   READY   STATUS    RESTARTS   AGE\nweb-7dd887db9b-6bntw   1/1     Running   0          8s\nweb-7dd887db9b-f57gl   1/1     Running   0          9s\nweb-7dd887db9b-zwn4x   0/1     Pending   0          6s\n$ kubectl -n noeuds describe pod web-7dd887db9b-zwn4x     # extrait\n  Warning  FailedScheduling  6s    default-scheduler  0/1 nodes are available: 1 node(s) were unschedulable.\n$ kubectl uncordon vm\nnode/vm uncordoned     # le pod en attente démarre')},
+'drain a été essayé en simulation (--dry-run=server), pour ne pas vider l’unique nœud du cluster. Il liste les pods qu’il ferait partir et ignore ceux des DaemonSets ({@charges}), qui ont vocation à rester sur chaque nœud :',
+{code:sh('$ kubectl drain vm --ignore-daemonsets --delete-emptydir-data --dry-run=server     # extrait\nnode/vm cordoned (server dry run)\nWarning: ignoring DaemonSet-managed Pods: kube-system/svclb-traefik-24eddfd6-xm8cp, …\nevicting pod noeuds/web-7dd887db9b-zwn4x (server dry run)\nevicting pod kube-system/coredns-577d995dff-9kxf2 (server dry run)\n…\nnode/vm drained (server dry run)')},
+{warn:'Sur un cluster d’un seul nœud, un vrai drain arrête toutes les applications : il n’y a nulle part où les déplacer. Avec plusieurs nœuds, drain ne rend la main qu’une fois les pods partis ; on peut alors éteindre la machine.'}]}],
+recap:['Un nœud est une machine, physique ou virtuelle, qui fait tourner des pods ; le plan de contrôle décide, les nœuds exécutent.','Sur chaque nœud : le kubelet, le runtime de conteneurs (containerd, CRI-O) et, en général, kube-proxy.','Une machine rejoint le cluster par son kubelet, qui crée l’objet Node (kubeadm join, agent k3s avec un jeton).','L’objet Node donne adresses, capacité, part allouable aux pods, labels et conditions (vérifié : 100 Mi de mémoire retenus pour le seuil d’éviction).','cordon bloque les nouveaux pods, drain vide le nœud, uncordon le rouvre (vérifié : pod Pending « node(s) were unschedulable »).']});
+
+PLUS('noeuds',{
+analogy:[0,'Le cluster est un restaurant. Le plan de contrôle, c’est la salle : on y prend les commandes et on décide qui prépare quoi. Les nœuds sont les cuisiniers : chacun a son poste et prépare les plats qu’on lui confie. Quand un cuisinier part en pause, on cesse de lui passer des commandes (cordon), il termine ou transmet ce qu’il a en cours (drain).'],
+cas:{h:'Un nœud remplacé qui garde de mauvais labels',b:[
+'Une machine est réinstallée avec un nouveau disque et un nouveau système, mais garde son nom. Ensuite, des pods prévus pour les disques rapides s’y placent alors que ce n’est plus le cas.',
+{steps:['kubectl get node <nom> --show-labels : le label disk=ssd est toujours là, l’ancien objet Node a été conservé.','La documentation l’explique : un nœud du même nom est considéré comme la même machine, et les labels donnés au kubelet ne sont appliqués qu’au moment où il enregistre le nœud.','On vide le nœud (drain), on supprime l’objet Node, puis on fait rejoindre la machine pour qu’elle se réenregistre avec ses vrais labels.']}]},
+myths:[['« Un nœud, c’est forcément un serveur physique. »','La documentation dit « machine virtuelle ou physique », selon le cluster.'],
+['« cordon arrête les pods du nœud. »','Il bloque seulement les nouveaux ; les pods en place continuent (vérifié).'],
+['« On installe ses applications sur les nœuds. »','On ne leur envoie que des pods ; le kubelet et le runtime s’occupent du reste.'],
+['« Capacity, c’est ce que les pods peuvent utiliser. »','C’est Allocatable, plus petit : le kubelet en retire les réserves et les seuils d’éviction.']]});
+
+ANIM('noeuds',5,{t:'cordon puis uncordon',h:230,
+els:[['b','n',150,30,240,120,'nœud vm|Ready','acc'],['p','a',200,170,'pod 1','ok'],['p','b',280,170,'pod 2','ok'],['p','c',360,170,'pod 3','dim'],['t','m',270,222,'']],
+frames:[
+['Deux pods tournent sur le nœud.',{c:{o:0}}],
+['kubectl cordon vm : le nœud n’accepte plus de nouveaux pods.',{n:{l:'nœud vm|Ready,SchedulingDisabled',c:'res'},m:{l:'taint node.kubernetes.io/unschedulable'}}],
+['Un troisième pod est demandé : il reste en attente. Les deux autres continuent.',{c:{o:1,l:'Pending',c:'bad'},m:{l:'0/1 nodes are available: 1 node(s) were unschedulable',c:'bad'}}],
+['kubectl uncordon vm : le pod en attente démarre.',{n:{l:'nœud vm|Ready',c:'acc'},c:{l:'pod 3',c:'ok'},m:{l:'Running',c:'ok'}}]]});
+
+
+/* Leçons « Les namespaces Kubernetes » (après « Objets YAML et kubectl ») et « Deployment et ReplicaSet »
+   (après « Pods »), ajoutées le 29/11/2026.
+   Sources : kubernetes.io (sources Markdown : Namespaces, Namespaces administration, DNS for Services and Pods,
+   Network Policies, Resource Quotas, RBAC ; Deployments, ReplicaSet).
+   Tests réels : k3s v1.37.2, un seul nœud. */
+
+X('namespaces-k8s',{
+learn:['Dire à quoi sert un namespace Kubernetes, et ce qu’il ne fait pas','Connaître les quatre namespaces de départ','Choisir le namespace d’une commande ou d’un contexte','Joindre un Service d’un autre namespace','Distinguer objets rangés dans un namespace et objets du cluster entier'],
+pre:['objets-kubectl'],
+refs:[['Kubernetes : Namespaces','https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/'],['Kubernetes : Share a Cluster with Namespaces','https://kubernetes.io/docs/tasks/administer-cluster/namespaces/'],['Kubernetes : DNS for Services and Pods','https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/'],['Kubernetes : Network Policies','https://kubernetes.io/docs/concepts/services-networking/network-policies/'],['Kubernetes : Resource Quotas','https://kubernetes.io/docs/concepts/policy/resource-quotas/'],['Kubernetes : Using RBAC Authorization','https://kubernetes.io/docs/reference/access-authn-authz/rbac/']],
+read:[
+{s:0,h:'Un seul cluster, plusieurs équipes',b:[
+'Un cluster est souvent partagé : plusieurs équipes, plusieurs projets, parfois plusieurs environnements (test, recette). Tous créent des objets dans la même API ({@objets-kubectl}). Sans rangement, deux équipes qui appellent leur application web se gêneraient, et il serait difficile de donner des droits ou des limites à l’une sans toucher l’autre.',
+'Kubernetes range donc les objets dans des namespaces (espaces de noms).',
+{note:'Rien à voir avec les namespaces du noyau Linux vus au chapitre Fondamentaux ({@namespaces}), qui cloisonnent un processus. Un namespace Kubernetes est un rangement logique d’objets dans l’API ; il ne crée aucune cloison dans le noyau.'}]},
+{s:1,h:'Un espace pour les noms',b:[
+'D’après la documentation, un namespace isole des groupes d’objets dans un même cluster :',
+{table:[['Règle','Conséquence'],['les noms sont uniques dans un namespace, pas dans tout le cluster','deux équipes peuvent avoir chacune un Deployment web'],['un objet n’appartient qu’à un seul namespace','pas d’objet partagé entre deux namespaces'],['les namespaces ne s’imbriquent pas','pas de namespace dans un namespace']]},
+'Essai réel : deux namespaces, et dans chacun un Deployment ({@deployment}) nommé web.',
+{code:sh('$ kubectl create namespace equipe-a\nnamespace/equipe-a created\n$ kubectl create namespace equipe-b\nnamespace/equipe-b created\n$ kubectl -n equipe-a create deployment web --image=web:1.0\n$ kubectl -n equipe-b create deployment web --image=web:1.0\n$ kubectl get deployments --all-namespaces     # extrait\nNAMESPACE     NAME                     READY   UP-TO-DATE   AVAILABLE   AGE\nequipe-a      web                      1/1     1            1           5s\nequipe-b      web                      1/1     1            1           4s\nkube-system   coredns                  1/1     1            1           8h')},
+'La documentation précise aussi quand s’en servir : pour beaucoup d’utilisateurs répartis en équipes ou projets. Pour deux versions d’un même logiciel, il suffit de labels ({@objets-kubectl}) dans le même namespace.']},
+{s:2,h:'Les namespaces de départ',b:[
+'Un cluster neuf en contient déjà quatre :',
+{code:sh('$ kubectl get namespaces\nNAME              STATUS   AGE\ndefault           Active   8h\nkube-node-lease   Active   8h\nkube-public       Active   8h\nkube-system       Active   8h')},
+{table:[['Namespace','Rôle'],['default','celui qu’on utilise sans rien préciser ; il permet de commencer tout de suite'],['kube-system','les objets créés par Kubernetes lui-même (ici CoreDNS, metrics-server)'],['kube-node-lease','les Leases des nœuds, leurs signaux de vie ({@noeuds})'],['kube-public','lisible par tous, même sans être authentifié ; réservé à l’usage du cluster']]},
+'Le plan de contrôle ajoute à chaque namespace un label kubernetes.io/metadata.name, égal à son nom, que l’on ne peut pas modifier :',
+{code:sh('$ kubectl get ns equipe-a --show-labels\nNAME       STATUS   AGE   LABELS\nequipe-a   Active   6s    kubernetes.io/metadata.name=equipe-a')},
+{warn:'La documentation déconseille de créer des namespaces commençant par kube-, réservé au système, et d’utiliser default en production : on crée plutôt ses propres namespaces.'}]},
+{s:3,h:'Choisir son namespace',b:[
+'Chaque commande kubectl vise un namespace. Sans précision, c’est celui du contexte courant, et à défaut default ({@objets-kubectl}, partie kubeconfig).',
+{table:[['Besoin','Commande'],['une commande dans un namespace','kubectl get pods -n equipe-a'],['tous les namespaces','kubectl get pods --all-namespaces (ou -A)'],['changer le namespace par défaut du contexte','kubectl config set-context --current --namespace=equipe-b'],['ranger un objet décrit en YAML','champ metadata.namespace']]},
+{code:sh('$ kubectl get pods                     # namespace default\nNo resources found in default namespace.\n$ kubectl get pods -n equipe-a\nNAME                   READY   STATUS    RESTARTS   AGE\nweb-7dd887db9b-7wd7z   1/1     Running   0          4s\n$ kubectl config set-context --current --namespace=equipe-b\nContext "default" modified.\n$ kubectl config view --minify | grep namespace:\n    namespace: equipe-b\n$ kubectl get pods                     # désormais equipe-b\nNAME                   READY   STATUS    RESTARTS   AGE\nweb-7dd887db9b-mtbnk   1/1     Running   0          4s')},
+{note:'Un « No resources found » vient souvent du mauvais namespace, pas d’un objet manquant : ajoutez -A pour chercher partout.'}]},
+{s:4,h:'D’un namespace à l’autre',b:[
+'Le DNS du cluster ({@dns-bases}) donne à chaque Service un nom de la forme <service>.<namespace>.svc.cluster.local. Un pod complète les noms courts avec son propre namespace, grâce aux lignes search de son /etc/resolv.conf :',
+{code:sh('$ kubectl -n equipe-a exec client -- cat /etc/resolv.conf\nsearch equipe-a.svc.cluster.local svc.cluster.local cluster.local\nnameserver 10.43.0.10\noptions ndots:5\n$ kubectl -n equipe-a exec client -- busybox wget -q -O- http://web:8080\nhello from web-7dd887db9b-7wd7z\n$ kubectl -n equipe-a exec client -- busybox wget -q -O- http://web.equipe-b:8080\nhello from web-7dd887db9b-mtbnk\n$ kubectl -n equipe-a exec client -- busybox wget -q -O- http://web.equipe-b.svc.cluster.local:8080\nhello from web-7dd887db9b-mtbnk')},
+'web seul donne le pod de equipe-a (7wd7z) ; web.equipe-b, celui de equipe-b (mtbnk). C’est l’intérêt cité par la documentation : la même configuration (« appeler web ») marche dans chaque namespace.',
+{warn:'Le second appel a fonctionné : un namespace ne coupe pas le réseau. Par défaut, un pod accepte toutes les connexions entrantes ; pour cloisonner, il faut des NetworkPolicies ({@network-policy}).'}]},
+{s:5,h:'Ce qui n’est pas rangé',b:[
+'La plupart des objets sont rangés dans un namespace : Pods, Services, Deployments, Secrets… Mais pas tous. Les nœuds, les PersistentVolumes et les namespaces eux-mêmes appartiennent au cluster entier :',
+{code:sh('$ kubectl api-resources --namespaced=false     # extrait\nNAME                SHORTNAMES   APIVERSION   NAMESPACED   KIND\nnamespaces          ns           v1           false        Namespace\nnodes               no           v1           false        Node\npersistentvolumes   pv           v1           false        PersistentVolume\n$ kubectl api-resources --namespaced=false --no-headers | wc -l\n41\n$ kubectl api-resources --namespaced=true --no-headers | wc -l\n71')},
+'Ces nombres valent pour ce cluster k3s, avec ses extensions ; ils varient d’un cluster à l’autre.',
+{table:[['Ce qui s’applique par namespace','Leçon'],['droits RBAC : un Role vaut dans un seul namespace','{@rbac}'],['quotas de ressources (ResourceQuota, LimitRange)','{@requests-limits}'],['NetworkPolicies','{@network-policy}']]},
+'Supprimer un namespace supprime tout ce qu’il contient. La suppression est asynchrone : le namespace reste un moment Terminating.',
+{code:sh('$ kubectl delete namespace equipe-b\nnamespace "equipe-b" deleted\n$ kubectl get ns equipe-b\nNAME       STATUS        AGE\nequipe-b   Terminating   7s\n$ kubectl get ns equipe-b     # 25 secondes plus tard\nError from server (NotFound): namespaces "equipe-b" not found')},
+{warn:'Un delete namespace dans le mauvais contexte efface une équipe entière : vérifiez le contexte et le nom avant ({@objets-kubectl}).'}]}],
+recap:['Un namespace range des objets dans un cluster partagé ; les noms sont uniques par namespace (vérifié : web dans equipe-a et equipe-b).','Quatre namespaces de départ : default, kube-system, kube-node-lease, kube-public ; éviter kube- et default en production.','-n pour une commande, -A pour tous, set-context pour changer celui du contexte.','DNS : web pour le même namespace, web.equipe-b pour un autre ; aucune coupure réseau sans NetworkPolicy (vérifié).','Nodes, PersistentVolumes et Namespaces ne sont dans aucun namespace ; supprimer un namespace supprime tout son contenu.']});
+
+PLUS('namespaces-k8s',{
+analogy:[1,'Un cluster est un immeuble de bureaux, les namespaces sont les étages. Deux étages peuvent avoir chacun leur salle « Réunion » sans confusion, chaque étage a ses badges et son budget. Mais les couloirs restent ouverts entre étages tant qu’on n’a pas installé de portes (les NetworkPolicies).'],
+cas:{h:'« Mon pod a disparu »',b:[
+'Une développeuse lance kubectl get pods et obtient « No resources found », alors que son application répond toujours.',
+{steps:['Le message précise « in default namespace » : la commande a regardé le mauvais endroit.','kubectl get pods -A montre le pod, dans le namespace equipe-a.','Elle fixe ce namespace dans son contexte : kubectl config set-context --current --namespace=equipe-a.']}]},
+myths:[['« Un namespace isole les applications les unes des autres. »','Il range les noms, les droits et les quotas ; le réseau reste ouvert sans NetworkPolicy (vérifié).'],
+['« C’est la même chose que les namespaces Linux. »','Même mot, autre chose : ici un rangement d’objets dans l’API, là une cloison du noyau.'],
+['« Tous les objets sont dans un namespace. »','Nodes, PersistentVolumes et Namespaces appartiennent au cluster entier.']]});
+
+ANIM('namespaces-k8s',4,{t:'Le même nom, deux namespaces',h:230,
+els:[['b','a',20,30,220,110,'equipe-a|client · web','acc'],['b','b',300,30,220,110,'equipe-b|web','dim'],['t','m',270,200,'']],
+frames:[
+['Le client de equipe-a appelle « web ».',{m:{l:'http://web:8080'}}],
+['Le nom court est complété avec son propre namespace : web.equipe-a.',{a:{c:'ok'},m:{l:'hello from web-…-7wd7z',c:'ok'}}],
+['Il appelle maintenant « web.equipe-b ».',{a:{c:'acc'},m:{l:'http://web.equipe-b:8080'}}],
+['La réponse vient de l’autre namespace : rien ne bloque sans NetworkPolicy.',{b:{c:'ok'},m:{l:'hello from web-…-mtbnk',c:'ok'}}]]});
+
+X('deployment',{
+learn:['Expliquer pourquoi on ne crée pas de pods seuls','Lire les trois parties d’un Deployment : réplicas, sélecteur, modèle','Dire ce que fait le ReplicaSet et comment il retrouve ses pods','Faire la différence entre changer le nombre et changer le modèle','Savoir ce qu’il ne faut pas modifier'],
+pre:['pods','reconciliation'],
+refs:[['Kubernetes : Deployments','https://kubernetes.io/docs/concepts/workloads/controllers/deployment/'],['Kubernetes : ReplicaSet','https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/'],['Kubernetes : Owners and Dependents','https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/'],['Kubernetes : Labels and Selectors','https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/']],
+read:[
+{s:0,h:'Un pod seul ne revient pas',b:[
+'Un pod est jetable ({@pods}) : s’il est supprimé, si son nœud tombe ou s’il est évincé, il ne revient pas tout seul. Essai réel avec un pod créé à la main :',
+{code:sh('$ kubectl -n demo run seul --image=web:1.0\npod/seul created\n$ kubectl -n demo delete pod seul\npod "seul" deleted from demo namespace\n$ kubectl -n demo get pods\nNo resources found in demo namespace.')},
+'Personne ne l’a recréé. Pour qu’une application reste disponible, on ne décrit pas un pod, mais un nombre de pods et leur modèle ; un contrôleur ({@reconciliation}) s’occupe d’atteindre ce nombre et de le garder. Pour une application sans état, c’est le rôle du Deployment.']},
+{s:1,h:'Le Deployment décrit l’état voulu',b:[
+'Un Deployment se lit en trois parties :',
+{code:ym('apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n  namespace: demo\nspec:\n  replicas: 3              # combien de pods\n  selector:\n    matchLabels:\n      app: web             # quels pods sont à moi\n  template:                # le modèle de chaque pod\n    metadata:\n      labels:\n        app: web           # doit correspondre au selector\n    spec:\n      containers:\n      - name: web\n        image: web:1.0\n        imagePullPolicy: Never\n        ports:\n        - containerPort: 80','web-deploy.yaml')},
+{table:[['Champ','Rôle'],['spec.replicas','le nombre de pods voulus'],['spec.selector','les labels qui désignent les pods de ce Deployment ({@objets-kubectl})'],['spec.template','le modèle de pod : ses labels, ses conteneurs, comme dans un pod ({@pods})']]},
+{code:sh('$ kubectl apply -f web-deploy.yaml\ndeployment.apps/web created\n$ kubectl -n demo rollout status deploy web\ndeployment "web" successfully rolled out')},
+{note:'En apps/v1, le sélecteur et les labels du modèle ne se déduisent pas l’un de l’autre : il faut écrire les deux, et le modèle doit porter les labels demandés par le sélecteur.'}]},
+{s:2,h:'Le ReplicaSet tient le nombre',b:[
+'Le Deployment ne crée pas lui-même les pods : il crée un ReplicaSet, dont le rôle, selon la documentation, est de maintenir un ensemble stable de pods identiques. C’est lui qui crée et supprime les pods pour atteindre le nombre demandé.',
+{code:sh('$ kubectl -n demo get deploy,rs,pods --show-labels\nNAME                  READY   UP-TO-DATE   AVAILABLE   AGE   LABELS\ndeployment.apps/web   3/3     3            3           2s    <none>\n\nNAME                             DESIRED   CURRENT   READY   AGE   LABELS\nreplicaset.apps/web-687b9b4fc5   3         3         3       2s    app=web,pod-template-hash=687b9b4fc5\n\nNAME                       READY   STATUS    RESTARTS   AGE   LABELS\npod/web-687b9b4fc5-9hcld   1/1     Running   0          2s    app=web,pod-template-hash=687b9b4fc5\npod/web-687b9b4fc5-d9tss   1/1     Running   0          2s    app=web,pod-template-hash=687b9b4fc5\npod/web-687b9b4fc5-xp7js   1/1     Running   0          2s    app=web,pod-template-hash=687b9b4fc5')},
+{table:[['Élément','D’où il vient'],['web-687b9b4fc5','le nom du Deployment plus un hash du modèle de pod'],['pod-template-hash=687b9b4fc5','label ajouté par le contrôleur des Deployments au ReplicaSet, à son sélecteur et à ses pods, pour que deux ReplicaSets d’un même Deployment ne se mélangent pas'],['web-687b9b4fc5-9hcld','le nom du ReplicaSet plus un suffixe aléatoire']]},
+'Chaque objet note son propriétaire dans metadata.ownerReferences :',
+{code:sh('$ kubectl -n demo get pod/web-687b9b4fc5-9hcld -o jsonpath=\'{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}\'\nReplicaSet/web-687b9b4fc5\n$ kubectl -n demo get replicaset.apps/web-687b9b4fc5 -o jsonpath=\'{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}\'\nDeployment/web')},
+'Et cette fois, un pod supprimé revient :',
+{code:sh('$ kubectl -n demo delete pod web-687b9b4fc5-9hcld\n$ kubectl -n demo get pods     # 3 secondes plus tard\nNAME                   READY   STATUS    RESTARTS   AGE\nweb-687b9b4fc5-4zmc5   1/1     Running   0          4s\nweb-687b9b4fc5-d9tss   1/1     Running   0          6s\nweb-687b9b4fc5-xp7js   1/1     Running   0          6s')}]},
+{s:3,h:'Changer le nombre',b:[
+'Pour suivre la charge, on change seulement replicas, à la main ou avec un autoscaler ({@autoscaling}) :',
+{code:sh('$ kubectl -n demo scale deploy web --replicas=5\ndeployment.apps/web scaled\n$ kubectl -n demo get rs\nNAME             DESIRED   CURRENT   READY   AGE\nweb-687b9b4fc5   5         5         5       7s\n$ kubectl -n demo rollout history deploy web\nREVISION  CHANGE-CAUSE\n1         <none>')},
+'Même ReplicaSet, deux pods de plus, toujours une seule révision. La documentation l’explique : changer le nombre de réplicas ne déclenche pas de mise à jour, ce qui permet de faire grandir l’application à la main ou automatiquement en même temps.']},
+{s:4,h:'Changer le modèle',b:[
+'Changer quoi que ce soit dans spec.template, par exemple l’image, déclenche une mise à jour (rollout) : le Deployment crée un nouveau ReplicaSet pour le nouveau modèle, le fait monter, et fait descendre l’ancien.',
+{code:sh('$ kubectl -n demo set image deploy/web web=web:2.0\ndeployment.apps/web image updated\n$ kubectl -n demo rollout status deploy web\nWaiting for deployment "web" rollout to finish: 3 out of 5 new replicas have been updated...\n…\ndeployment "web" successfully rolled out\n$ kubectl -n demo get rs\nNAME             DESIRED   CURRENT   READY   AGE\nweb-5f6bbb5dd    5         5         5       2s\nweb-687b9b4fc5   0         0         0       9s\n$ kubectl -n demo rollout history deploy web\nREVISION  CHANGE-CAUSE\n1         <none>\n2         <none>')},
+{table:[['Action','Nouveau ReplicaSet ?','Nouvelle révision ?'],['scale (replicas)','non','non'],['set image, labels ou autre champ du template','oui','oui']]},
+'L’ancien ReplicaSet reste, à zéro pod : il sert à revenir en arrière (kubectl rollout undo). Par défaut, un Deployment garde 10 anciens ReplicaSets (spec.revisionHistoryLimit). Par défaut aussi, la mise à jour est progressive (stratégie RollingUpdate) : son rythme, ses réglages et le retour arrière sont détaillés dans la leçon Rolling update ({@rolling-update}).']},
+{s:5,h:'Ce qu’on ne touche pas',b:[
+{table:[['À éviter','Pourquoi, d’après la documentation'],['modifier ou supprimer à la main les ReplicaSets d’un Deployment','ils appartiennent au Deployment, qui les gère'],['changer le label pod-template-hash','il empêche les ReplicaSets d’un même Deployment de se chevaucher'],['changer le sélecteur','il est figé après la création en apps/v1 ; il faut supprimer et recréer le Deployment']]},
+'Essai réel sur le sélecteur :',
+{code:sh('$ kubectl -n demo patch deploy web --type=merge -p \'{"spec":{"selector":{"matchLabels":{"app":"autre"}}}}\'\nThe Deployment "web" is invalid:\n* spec.template.metadata.labels: Invalid value: {"app":"web"}: `selector` does not match template `labels`\n* spec.selector: Invalid value: {"matchLabels":{"app":"autre"}}: field is immutable')},
+'Le Deployment convient aux applications sans état, dont les pods sont interchangeables. Pour des pods qui ont besoin d’une identité ou de leur propre disque, d’un pod par nœud ou d’une tâche qui se termine, voyez la leçon suivante ({@charges}).']}],
+recap:['Un pod seul n’est recréé par personne (vérifié) ; on décrit plutôt un Deployment.','Un Deployment = replicas (combien), selector (lesquels), template (le modèle).','Le Deployment crée un ReplicaSet qui maintient le nombre ; un pod supprimé est remplacé (vérifié).','scale ne change que le nombre ; changer le template crée un nouveau ReplicaSet et une révision (vérifié : 1 puis 2 révisions).','Ne pas gérer les ReplicaSets à la main ; le sélecteur est figé (vérifié : field is immutable).']});
+
+PLUS('deployment',{
+analogy:[2,'Le Deployment est le chef d’équipe qui tient le planning : « il faut 3 caissiers ». Le ReplicaSet est le responsable de service qui vérifie toute la journée qu’il y a bien 3 personnes en caisse, et en appelle une autre dès qu’une part. Pour changer d’uniforme, le chef forme une nouvelle équipe et la met en place pendant que l’ancienne s’en va.'],
+cas:{h:'Une modification qui ne s’applique pas',b:[
+'Un développeur change l’image directement sur le ReplicaSet de son application (kubectl set image rs/…), pour aller plus vite. Les pods restent sur l’ancienne image.',
+{steps:['Essai réel : juste après la modification, les 2 pods tournent toujours en web:1.0. Un ReplicaSet n’applique son modèle qu’aux pods qu’il crée.','Le Deployment, dont le modèle dit toujours web:1.0, ne reconnaît plus ce ReplicaSet modifié : il en crée un nouveau (web-686dff57c4) avec son propre modèle et ramène celui modifié à 0. Un pod supprimé revient donc en web:1.0.','C’est le Deployment qu’il fallait modifier : kubectl set image deploy/web, ou le fichier YAML puis kubectl apply.']}]},
+myths:[['« Le Deployment fait tourner les pods. »','Il crée un ReplicaSet ; c’est le ReplicaSet qui crée les pods et tient leur nombre.'],
+['« Chaque changement crée une nouvelle version. »','Seul un changement du modèle de pod en crée une ; scale non (vérifié).'],
+['« Un ancien ReplicaSet à 0 pod ne sert à rien. »','Il permet le retour arrière ; 10 sont gardés par défaut.']]});
+
+ANIM('deployment',2,{t:'Un pod supprimé, aussitôt remplacé',h:230,
+els:[['b','rs',20,80,180,70,'ReplicaSet|voulu : 3','acc'],['p','a',290,60,'pod 9hcld','ok'],['p','b',380,60,'pod d9tss','ok'],['p','c',470,60,'pod xp7js','ok'],['p','d',290,160,'pod 4zmc5','dim'],['t','m',330,215,'']],
+frames:[
+['Le ReplicaSet compte 3 pods, comme demandé.',{d:{o:0},m:{l:'3 / 3'}}],
+['On supprime un pod.',{a:{o:0},m:{l:'2 / 3',c:'bad'}}],
+['Le ReplicaSet voit l’écart et crée un remplaçant.',{d:{o:1,c:'res'},m:{l:'création de 4zmc5'}}],
+['Le compte est rétabli.',{d:{c:'ok'},m:{l:'3 / 3',c:'ok'}}]]});
+
+
 Object.assign(GLOSS,{compose:G('Docker Compose','Un outil qui lance plusieurs conteneurs décrits dans un seul fichier, compose.yaml, sur une machine Docker.',['Docker Compose','Compose','compose.yaml']),
 healthcheck:G('Healthcheck','Une commande répétée par Docker pour savoir si un conteneur est prêt ; réussie quand elle sort avec le code 0.',['healthcheck']),
 bluegreen:G('Blue/green','Une technique de mise en production : la nouvelle version tourne à côté de l’ancienne, et on bascule tout le trafic d’un coup.',['blue/green']),
 lease:G('Lease du nœud','Un objet du namespace kube-node-lease que le kubelet renouvelle toutes les 10 secondes pour signaler que le nœud est vivant.',['Lease','Leases']),
 crictl:G('crictl','Un outil en ligne de commande qui interroge le moteur de conteneurs d’un nœud par l’interface CRI, sans passer par l’API Kubernetes.',['crictl']),
 deprecation:G('Dépréciation d’API','L’annonce qu’une version d’API sera retirée ; elle reste servie un temps, avec un avertissement à chaque utilisation.',['dépréciée','dépréciées','dépréciation','dépréciations']),
-chiffrementrepos:G('Chiffrement au repos','Le chiffrement des données avant leur écriture dans le stockage du cluster (etcd), réglé par une EncryptionConfiguration.',['chiffrement au repos','EncryptionConfiguration'])});
+chiffrementrepos:G('Chiffrement au repos','Le chiffrement des données avant leur écriture dans le stockage du cluster (etcd), réglé par une EncryptionConfiguration.',['chiffrement au repos','EncryptionConfiguration']),allocatable:G('Allocatable','La part des ressources d’un nœud (processeur, mémoire, disque, nombre de pods) laissée aux pods, une fois retirées les réserves du système et les seuils d’éviction.',['Allocatable','allouable']),
+cordon:G('cordon','La commande kubectl qui rend un nœud non planifiable : plus aucun nouveau pod n’y est placé, ceux qui tournent continuent.',['cordon','uncordon','SchedulingDisabled']),revision:G('Révision','Une version enregistrée du modèle de pod d’un Deployment. Une nouvelle révision n’est créée que si le modèle (spec.template) change ; kubectl rollout history les liste.',['révision','révisions'])});
 {for(const [id,o] of XT){const l=LS.find(x=>x.id===id);if(!l){console.error('X: unknown lesson',id);continue}
    if(o.learn&&o.learn.length!==l.learn.length)console.error('X: learn count',id);Object.assign(l,o)}
  for(const [id,o] of PLUSES){const l=LS.find(x=>x.id===id);if(!l||!l.read){console.error('PLUS: unknown lesson',id);continue}
