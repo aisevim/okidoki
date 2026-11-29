@@ -4,263 +4,242 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>okidoki · Formations Linux, conteneurs et Kubernetes</title>
-<link rel="icon" href="data:image/svg+xml,<svg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%204%20120%2030'><path%20fill='%233b2417'%20d='M60%2017%20C66%2010%2077%209%2085%2015%20C90%2019%2095%2022%20100%2020%20C104%2018%20105%2013%20102%2011%20C100%2010%2098%2012%2099%2014%20C97%2013%2097%209%20100%207.5%20C106%205%20112%2010%20110%2017%20C107%2027%2095%2031%2083%2028.5%20C74%2026.5%2066%2025%2060%2029%20Z'/><path%20fill='%233b2417'%20transform='translate(120%200)%20scale(-1%201)'%20d='M60%2017%20C66%2010%2077%209%2085%2015%20C90%2019%2095%2022%20100%2020%20C104%2018%20105%2013%20102%2011%20C100%2010%2098%2012%2099%2014%20C97%2013%2097%209%20100%207.5%20C106%205%20112%2010%20110%2017%20C107%2027%2095%2031%2083%2028.5%20C74%2026.5%2066%2025%2060%2029%20Z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -5 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='#ffc83d' d='M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z'/%3E%3Cpath fill='#c7861f' d='M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z'/%3E%3Cpath fill='#ffc83d' d='M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z'/%3E%3C/svg%3E">
 <meta name="description" content="Des formations interactives qui partent de zéro : Linux de l’allumage au shell, puis les conteneurs et Kubernetes.">
 <script>try{const t=(localStorage.getItem('okidoki-theme')||localStorage.getItem('socle-theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Pixelify+Sans:wght@500..700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f0f2f1,#0d1112);--panel:light-dark(#ffffff,#151b1c);--panel2:light-dark(#f6f8f7,#111718);
---ink:light-dark(#121718,#e8edec);--ink2:light-dark(#566164,#9aa7a8);--line:light-dark(#d8dedc,#243032);
---empty:light-dark(#e3e8e6,#1f292b);
---pid1:#2f9c86;--pid1-deep:#0d3226;--docked:#ef5a24;--docked-deep:#7a2a0c;
---focus:light-dark(#121718,#ffffff)}
+--bg:light-dark(#e9e6fb,#1b1640);--panel:light-dark(#ffffff,#262056);--panel2:light-dark(#f4f2ff,#211b4a);
+--ink:light-dark(#1b1640,#f5f2ff);--ink2:light-dark(#575181,#bab3e2);--line:light-dark(#cdc6ee,#3d3578);--empty:light-dark(#dcd7f5,#342d6c);
+--hard:light-dark(#1b1640,#0b0920);--gold:#ffc83d;--focus:light-dark(#1b1640,#ffc83d);
+--stache:light-dark(#2b2160,#ffc83d);--stache-shade:light-dark(#120c38,#c7861f);--stache-shine:light-dark(#5a4ca8,#fff0b8);
+--pid1:#2f9c86;--docked:#ef5a24;--ok:light-dark(#1f8a5b,#4be0a8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;line-height:1.12;margin:0;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3,h4,.brand b,.btn,.pix{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:0}
 p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.box{background:var(--panel);border:3px solid var(--hard);box-shadow:6px 6px 0 var(--hard)}
+.px-body,.px-eyes{fill:var(--stache)}.px-shade{fill:var(--stache-shade)}.px-shine{fill:var(--stache-shine)}
 
 /* header */
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+header{display:flex;align-items:center;gap:18px;padding:22px 0}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-.brand b{font:800 23px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
-.brand svg{flex:none}
-.themebtn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;cursor:pointer}
-.themebtn:hover{background:var(--panel2)}
+.brand b{font-size:27px}
+.brand svg{overflow:visible}.brand:hover svg{animation:hop .5s steps(1,end)}
+.search{position:relative;flex:1;max-width:400px;margin-left:auto}
+.search input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:3px solid var(--hard);padding:9px 12px 9px 36px;outline:none}
+.search input::placeholder{color:var(--ink2)}
+.search input:focus{border-color:var(--gold)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink2)}
+.themebtn{flex:none;width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--hard);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--hard)}
+.themebtn:active{transform:translateY(4px);box-shadow:none}
 
-/* hero */
-.hero{padding:40px 0 34px}
-.hero h1{font-size:clamp(36px,5.6vw,62px);font-weight:800;max-width:15ch}
-.hero .lead{margin-top:20px;font-size:19px;color:var(--ink2);max-width:60ch}
-
-/* parcours */
-.route{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 30px 26px}
-.route-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
-.route h2{font-size:28px}
-.route-head p{color:var(--ink2);margin-top:8px}
-.track{display:flex;gap:14px;margin:30px 0 8px}
-.leg{min-width:0}
-.leg-name{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.leg-name strong{font:700 18px/1.2 "Bricolage Grotesque",sans-serif}
-.leg-name span{font-size:14px;color:var(--ink2);white-space:nowrap}
-.step-no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
-.bar{display:flex;gap:3px;height:34px}
-.chap{position:relative;border-radius:4px;background:var(--empty);overflow:hidden}
-.chap i{position:absolute;inset:0 auto 0 0;width:0;transition:width .6s ease}
-.leg-pid1 .step-no,.leg-pid1 .chap i{background:var(--pid1)}
-.leg-docked .step-no,.leg-docked .chap i{background:var(--docked)}
-.leg-meta{margin-top:10px;font-size:14px;color:var(--ink2)}
-.route-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
-.route-foot p{color:var(--ink2);font-size:15px;max-width:62ch}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid transparent;white-space:nowrap}
-.btn.main{background:var(--ink);color:var(--panel)}
-.btn.main:hover{opacity:.88}
-.btn.ghost{border-color:var(--line);background:var(--panel)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;padding:9px 16px;text-decoration:none;white-space:nowrap;border:3px solid var(--hard);box-shadow:0 5px 0 var(--hard);background:var(--panel);color:var(--ink);transition:transform .06s,box-shadow .06s;cursor:pointer}
+.btn.main{background:var(--gold);color:#1b1640}
+.btn.main:hover{background:#ffd666}
 .btn.ghost:hover{background:var(--panel2)}
-.btn small{font-weight:500;opacity:.8}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn.sm{font-size:15px;padding:6px 12px;box-shadow:0 4px 0 var(--hard)}
 
-/* où commencer */
-section{padding:56px 0 0}
-section>h2{font-size:30px}
-section>.intro{color:var(--ink2);margin-top:8px;max-width:62ch}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-.choice{padding:22px 24px;border-left:4px solid;background:var(--panel);border-radius:0 12px 12px 0}
-.choice.c1{border-color:var(--pid1)}.choice.c2{border-color:var(--docked)}
-.choice h3{font-size:19px}
-.choice p{margin-top:8px;color:var(--ink2)}
-.choice p a{color:var(--ink);font-weight:600}
+/* top */
+.top{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:6px}
+.next{padding:22px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.next small{color:var(--ink2);font-size:14.5px}
+.next h1{font-size:30px}
+.next p{color:var(--ink2)}
+.next .btn{margin-top:14px}
+.going{padding:18px 20px}
+.going h2{font-size:19px;margin-bottom:8px}
+.going a{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:2px solid var(--line);text-decoration:none}
+.going .ico{width:34px;height:34px;border-width:2px}.going .ico svg{width:24px;height:24px}
+.going a b{font-family:"Pixelify Sans",sans-serif;font-weight:600;flex:1}
+.going a span{color:var(--ink2);font-size:14px}
+.going a span.ok{color:var(--ok);font-weight:700}
+.going a:hover b{text-decoration:underline}
+.going .empty{color:var(--ink2);font-size:15px;padding-top:8px;border-top:2px solid var(--line)}
 
-/* formations */
-.course{display:grid;grid-template-columns:128px 1fr;gap:0;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.course .mark{display:grid;place-items:center;padding:24px}
-.course-pid1 .mark{background:var(--pid1-deep)}
-.course-docked .mark{background:#13201f}
-.course .body{padding:26px 28px}
-.course h3{font-size:26px}
-.course .tag{color:var(--ink2);margin-top:4px}
-.course .desc{margin-top:14px;max-width:66ch}
-.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:14.5px;color:var(--ink2)}
-.facts b{color:var(--ink);font-weight:600}
-.prog{display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14.5px;color:var(--ink2)}
-.prog .pbar{flex:1;max-width:340px;height:8px;border-radius:4px;background:var(--empty);overflow:hidden}
-.prog .pbar i{display:block;height:100%;width:0;transition:width .6s ease}
-.course-pid1 .pbar i{background:var(--pid1)}.course-docked .pbar i{background:var(--docked)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-weight:600;width:max-content}
-.plan{list-style:none;margin:14px 0 0;padding:0;columns:2;column-gap:32px}
-.plan li{break-inside:avoid;padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:15px}
+/* layout */
+.lay{display:grid;grid-template-columns:240px 1fr;gap:26px;margin-top:30px;align-items:start}
+.side{padding:18px}
+.mascot{display:block;margin:0 auto 12px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.mascot svg{display:block;overflow:visible}
+.mascot.jump svg{animation:jump .6s steps(1,end)}
+.mascot.jump .px-eyes{transform:scaleY(.34)}
+.mascot svg .px-eyes{transform-box:fill-box;transform-origin:center bottom;animation:blink 5s steps(1,end) 2s infinite}
+.bubble{position:absolute;left:50%;top:-34px;transform:translateX(-50%) scale(.6);padding:3px 9px;background:var(--panel);border:3px solid var(--hard);font:700 14px "Pixelify Sans",sans-serif;white-space:nowrap;opacity:0;transition:opacity .1s,transform .15s steps(2);pointer-events:none}
+.mascot.talk .bubble{opacity:1;transform:translateX(-50%)}
+.side h2{font-size:17px;margin:4px 0 6px}
+.side hr{border:0;border-top:2px solid var(--line);margin:12px 0}
+.filt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:5px 6px;margin:0 -6px;width:calc(100% + 12px);background:none;border:0;text-align:left;color:var(--ink2);font-size:15px;cursor:pointer}
+.filt:hover{color:var(--ink);background:var(--panel2)}
+.filt[aria-pressed=true]{color:#1b1640;background:var(--gold);font-weight:700}
+.filt span{font-size:14px}
+.filt:disabled{opacity:.45;cursor:default;background:none}
+.side .reset{margin-top:10px;background:none;border:0;padding:0;color:var(--ink2);font-size:14px;text-decoration:underline;cursor:pointer}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chips button{font-size:14.5px;padding:4px 11px;border:2px solid var(--hard);background:var(--panel);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#1b1640;font-weight:700}
+.chips .count{margin-left:auto;color:var(--ink2);font-size:14px}
+.list{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:auto 1fr 200px auto;gap:18px;align-items:center;padding:14px 18px}
+.ico{display:grid;place-items:center;width:56px;height:56px;border:3px solid var(--hard)}
+.ico svg{width:40px;height:40px}
+.row h3{font-size:22px}
+.row .tag{color:var(--ink2);font-size:14.5px;margin-top:2px}
+.row .meta{font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
+.mini{height:8px;background:var(--empty)}.mini i{display:block;height:100%}
+.row details{grid-column:2/-1;border-top:2px solid var(--line);padding-top:8px;margin-top:-4px}
+.row summary{cursor:pointer;font:600 15px "Pixelify Sans",sans-serif;color:var(--ink2);width:max-content}
+.plan{list-style:none;margin:10px 0 4px;padding:0;columns:2;column-gap:28px}
+.plan li{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.plan li a{text-decoration:none}.plan li a:hover{text-decoration:underline}
 .plan li span{color:var(--ink2);white-space:nowrap}
+.none{padding:22px;color:var(--ink2)}
 
-footer{margin:64px 0 0;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--ink2);font-size:14.5px}
-footer p+p{margin-top:6px}
+.hits{margin-bottom:18px;padding:14px 18px}
+.hits h2{font-size:17px;margin-bottom:6px}
+.hits a{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:2px solid var(--line);text-decoration:none}
+.hits a b{font-weight:600}.hits a span{color:var(--ink2);font-size:14px;margin-left:auto;white-space:nowrap}
+.hits a:hover b{text-decoration:underline}
+.hits mark{background:var(--gold);color:#1b1640}
 
-@media (max-width:760px){
-  .track{flex-direction:column;gap:22px}
-  .leg{flex:none!important;width:100%}
-  .choices{grid-template-columns:1fr}
-  .course{grid-template-columns:1fr}
-  .course .mark{padding:18px;justify-items:start}
-  .course .mark svg{width:44px;height:44px}
-  .plan{columns:1}
-  .route{padding:22px 18px}
+footer{margin:56px 0 0;padding:22px 0 40px;border-top:2px solid var(--line);color:var(--ink2);font-size:14.5px}
+
+@keyframes hop{0%{transform:none}25%{transform:translateY(-3px)}50%{transform:translateY(-4px)}75%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes jump{0%{transform:none}15%{transform:translateY(-8px)}30%{transform:translateY(-14px)}50%{transform:translateY(-16px)}70%{transform:translateY(-10px)}85%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes blink{0%,94%,100%{transform:none}95%,97%{transform:scaleY(.34)}}
+
+@media (max-width:900px){
+ .top{grid-template-columns:1fr}
+ .lay{grid-template-columns:1fr}
+ .side{order:2}
+ .row{grid-template-columns:auto 1fr auto}
+ .row .meta{grid-column:2/-1;grid-row:2}
+ .row details{grid-row:3}
 }
-@media (prefers-reduced-motion:reduce){.chap i,.prog .pbar i{transition:none}}
-
-/* okidoki: the moustache */
-:root{--stache:light-dark(#3b2417,#e2bf98)}
-.brand .stache-mini{fill:var(--stache);overflow:visible}
-.stache-mini .ml,.stache-mini .mr{transform-box:view-box;transform-origin:60px 20px}
-.brand:hover .stache-mini .ml{animation:tw-l .5s ease-in-out 2}
-.brand:hover .stache-mini .mr{animation:tw-r .5s ease-in-out 2}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px 40px}
-.stache-stage{position:relative;width:clamp(220px,30vw,340px);aspect-ratio:12/5;padding:0;border:0;background:none;cursor:pointer;border-radius:14px;color:inherit}
-.stache{width:100%;height:100%;overflow:visible;fill:var(--stache)}
-.stache .drop,.stache .body,.stache .half{transform-box:view-box}
-.stache .drop{transform-origin:60px 40px;animation:drop 1.1s cubic-bezier(.3,.7,.4,1) .15s both}
-.stache .body{transform-origin:60px 30px}
-.stache .left,.stache .right{transform-origin:60px 20px}
-.stache .left{animation:tw-l .42s ease-in-out 1.25s 3}
-.stache .right{animation:tw-r .42s ease-in-out 1.25s 3}
-.stache .shadow{fill:var(--ink);opacity:.12;transform-box:fill-box;transform-origin:center;animation:shadow 1.1s cubic-bezier(.3,.7,.4,1) .15s both}
-.stache-stage.boing .body{animation:boing .7s cubic-bezier(.3,1.6,.5,1)}
-.stache-stage.boing .left{animation:tw-l .35s ease-in-out .1s 3}
-.stache-stage.boing .right{animation:tw-r .35s ease-in-out .1s 3}
-.bubble{position:absolute;right:-4px;top:-38px;padding:6px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font:700 16px/1.2 "Bricolage Grotesque",sans-serif;white-space:nowrap;opacity:0;transform:translateY(8px) scale(.6);transform-origin:20% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
-.bubble::after{content:"";position:absolute;left:22px;bottom:-7px;width:12px;height:12px;background:var(--panel);border:1px solid var(--line);border-top:0;border-left:0;transform:rotate(45deg)}
-.stache-stage.talk .bubble{opacity:1;transform:none}
-@keyframes drop{0%{transform:translateY(-120%) rotate(-12deg)}55%{transform:translateY(0) rotate(4deg) scale(1.08,.86)}72%{transform:translateY(-9%) rotate(-2deg) scale(.97,1.04)}86%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
-@keyframes shadow{0%{opacity:0;transform:scaleX(.3)}55%{opacity:.16;transform:scaleX(1.1)}72%{transform:scaleX(.9)}100%{opacity:.12;transform:none}}
-@keyframes tw-l{0%,100%{transform:none}50%{transform:rotate(-11deg)}}
-@keyframes tw-r{0%,100%{transform:none}50%{transform:rotate(11deg)}}
-@keyframes boing{0%{transform:none}25%{transform:scale(1.18,.78)}50%{transform:scale(.9,1.12) translateY(-6%)}75%{transform:scale(1.05,.95)}100%{transform:none}}
-@media (max-width:720px){.hero{grid-template-columns:1fr}.stache-stage{order:-1;width:200px;margin-top:34px}.bubble{top:-40px;right:-30px;font-size:14px}}
-@media (prefers-reduced-motion:reduce){.stache *,.stache-mini *{animation:none!important}.bubble{transition:none}}
+@media (max-width:560px){
+ header{flex-wrap:wrap}
+ .search{order:3;max-width:none;flex-basis:100%}
+ .themebtn{margin-left:auto}
+ .row{grid-template-columns:auto 1fr;padding:14px}
+ .row .btn{grid-column:1/-1;grid-row:3;justify-self:start}
+ .row details{grid-row:4}
+ .ico{width:46px;height:46px}.ico svg{width:32px;height:32px}
+ .plan{columns:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="stache-half" d="M60 17 C66 10 77 9 85 15 C90 19 95 22 100 20 C104 18 105 13 102 11 C100 10 98 12 99 14 C97 13 97 9 100 7.5 C106 5 112 10 110 17 C107 27 95 31 83 28.5 C74 26.5 66 25 60 29 Z"/></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="px-stache"><path class="px-body" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shade" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shine" d="M8 7h3v1h-3zM13 7h3v1h-3zM5 8h3v1h-3zM11 8h2v1h-2zM16 8h3v1h-3zM3 9h2v1h-2zM19 9h2v1h-2z"/><path class="px-eyes" d="M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z"/></g></defs></svg>
 <div class="wrap">
 <header>
-  <a class="brand" href="#" aria-label="okidoki, accueil">
-    <svg class="stache-mini" width="46" height="20" viewBox="0 4 120 30" aria-hidden="true"><g class="ml"><use href="#stache-half"/></g><g class="mr"><use href="#stache-half" transform="translate(120 0) scale(-1 1)"/></g><ellipse cx="60" cy="23" rx="2.6" ry="5.6"/></svg>
-    <b>okidoki</b>
-  </a>
+  <a class="brand" href="#" aria-label="okidoki, accueil"><svg width="48" height="26" viewBox="0 0 24 13" shape-rendering="crispEdges" aria-hidden="true"><use href="#px-stache"/></svg><b>okidoki</b></a>
+  <label class="search"><span class="sr">Chercher une formation ou une leçon</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h7v1H2zM1 3h1v6H1zM9 3h1v6H9zM2 9h7v1H2zM10 10h2v2h-2zM12 12h2v2h-2z" fill="currentColor"/></svg><input id="q" type="search" placeholder="Chercher une formation ou une leçon" autocomplete="off"></label>
   <button class="themebtn" id="themeBtn" type="button"></button>
 </header>
 
-<div class="hero">
-  <div class="hero-text">
-  <h1>Comprendre ce qui fait tourner tes applications</h1>
-  <p class="lead">Des formations interactives qui partent de zéro. On allume la machine, on suit chaque mécanisme de Linux, puis on construit des conteneurs jusqu’à les faire tourner dans Kubernetes. Chaque leçon s’appuie sur un schéma animé et renvoie à la documentation officielle.</p>
-</div>
-  <button class="stache-stage" id="stache" type="button" aria-label="Faire bouger la moustache">
-    <span class="bubble" id="bubble" aria-hidden="true">Okidoki !</span>
-    <svg class="stache" viewBox="0 0 120 50" aria-hidden="true">
-      <g class="drop"><g class="body">
-        <g class="half left"><use href="#stache-half" transform="translate(120 0) scale(-1 1)"/></g>
-        <g class="half right"><use href="#stache-half"/></g>
-        <ellipse cx="60" cy="23" rx="2.6" ry="5.6"/>
-      </g></g>
-      <ellipse class="shadow" cx="60" cy="41" rx="34" ry="2.4"/>
-    </svg>
-  </button>
+<div class="top">
+  <section class="next box" id="next" aria-label="Prochaine leçon"></section>
+  <section class="going box" aria-labelledby="goingT"><h2 id="goingT">En cours</h2><div id="going"></div></section>
 </div>
 
-<div class="route" aria-labelledby="routeTitle">
-  <div class="route-head">
-    <div>
-      <h2 id="routeTitle">Le parcours complet : de Linux à Kubernetes</h2>
-      <p id="routeSub"></p>
-    </div>
-  </div>
-  <div class="track" id="track"></div>
-  <div class="route-foot">
-    <p>Les deux formations se suivent dans cet ordre : Docked s’appuie sur les processus, les fichiers, les droits et le réseau, que PID 1 explique.</p>
-    <a class="btn main" id="routeBtn" href="#"></a>
-  </div>
+<div class="lay">
+  <aside class="side box" aria-label="Filtres">
+    <button class="mascot" id="mascot" type="button" aria-label="Faire sauter le bonhomme"><span class="bubble" id="bubble" aria-hidden="true">Okidoki !</span><svg width="96" height="52" viewBox="0 0 24 13" shape-rendering="crispEdges" aria-hidden="true"><path class="px-body" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shade" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shine" d="M8 7h3v1h-3zM13 7h3v1h-3zM5 8h3v1h-3zM11 8h2v1h-2zM16 8h3v1h-3zM3 9h2v1h-2zM19 9h2v1h-2z"/><path class="px-eyes" d="M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z"/></svg></button>
+    <div id="filters"></div>
+  </aside>
+  <main>
+    <div id="hits"></div>
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+  </main>
 </div>
 
-<section aria-labelledby="startTitle">
-  <h2 id="startTitle">Par où commencer ?</h2>
-  <div class="choices">
-    <div class="choice c1">
-      <h3>Tu découvres Linux, ou tu t’en sers sans savoir ce qui se passe dessous</h3>
-      <p>Suis le parcours complet : <a data-go="pid1" href="#">PID 1</a> d’abord, puis Docked.</p>
-    </div>
-    <div class="choice c2">
-      <h3>Tu es à l’aise avec Linux</h3>
-      <p>Commence directement <a data-go="docked" href="#">Docked</a>. La leçon <a data-go="pid1" data-lesson="isolation-des-processus" href="#">« Isoler des processus »</a> de PID 1 reste utile pour voir ce qu’est vraiment un conteneur.</p>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="coursesTitle">
-  <h2 id="coursesTitle">Les formations</h2>
-  <p class="intro">Chaque formation est complète et se suit seule. Tu peux aussi y entrer par n’importe quelle leçon.</p>
-  <div id="courses"></div>
-</section>
-
-<footer>
-  <p>Ta progression est enregistrée dans ce navigateur, par chaque formation. Elle n’est envoyée nulle part.</p>
-</footer>
+<footer><p>Ta progression est enregistrée dans ce navigateur, par chaque formation. Elle n’est envoyée nulle part.</p></footer>
 </div>
-
 <script>
 const MANIFEST={"pid1":{"chapters":[{"t":"Démarrage","l":[["du-bouton-au-chargeur",6,7,"Du bouton au chargeur"],["noyau-et-initramfs",6,7,"Le noyau prend la main"],["pid1-et-systemd",7,7,"PID 1 et la fin du démarrage"]]},{"t":"Noyau et espace utilisateur","l":[["deux-mondes",6,6,"Deux mondes : noyau et utilisateur"],["appels-systeme",6,7,"Les appels système"],["pilotes-et-peripheriques",5,8,"Pilotes et périphériques"]]},{"t":"Mémoire","l":[["pages-et-adresses",5,8,"Pages et adresses virtuelles"],["cache-swap-oom",5,8,"Cache, swap et manque de mémoire"]]},{"t":"Processus","l":[["naissance-processus",5,7,"Naissance d’un processus"],["programmes-et-bibliotheques",5,8,"Ce qu’est un programme"],["etats-et-signaux",5,7,"États et signaux"],["ordonnanceur",5,7,"L’ordonnanceur"],["threads-et-ipc",5,8,"Threads et communication entre processus"]]},{"t":"Le shell","l":[["le-shell",5,7,"Ce que fait le shell"],["flux-et-tubes",4,7,"Entrées, sorties et tubes"]]},{"t":"Fichiers","l":[["tout-est-fichier",5,7,"Tout est fichier"],["inodes-et-liens",5,7,"Inodes et liens"],["montages",4,6,"Monter un système de fichiers"]]},{"t":"Stockage","l":[["disques-et-partitions",5,7,"Disques, partitions et LVM"],["systemes-de-fichiers",5,7,"Les systèmes de fichiers"]]},{"t":"Utilisateurs, droits et isolation","l":[["utilisateurs-et-groupes",4,6,"Utilisateurs et groupes"],["permissions",5,7,"Les permissions"],["sudo-et-capacites",5,7,"sudo, capacités et contrôle d’accès"],["isolation-des-processus",5,9,"Isoler des processus"]]},{"t":"Réseau","l":[["sockets",5,7,"Les sockets"],["pile-reseau",5,8,"Le trajet d’un paquet dans le noyau"],["dhcp-et-ipv6",5,8,"Obtenir une adresse : DHCP et IPv6"],["ssh",5,10,"Se connecter à distance : SSH"]]},{"t":"Services","l":[["gerer-un-service",4,7,"Gérer un service"],["taches-planifiees",4,6,"Tâches planifiées"],["heure-du-systeme",5,7,"L’heure du système"]]},{"t":"Paquets et distributions","l":[["paquets-et-depots",5,7,"Paquets et dépôts"],["distributions",4,6,"Les distributions"]]},{"t":"Observer et diagnostiquer","l":[["surveiller-ressources",4,8,"Surveiller les ressources"],["tracer-et-profiler",4,7,"Tracer et profiler"]]}]},"docked":{"chapters":[{"t":"Histoire et contexte","l":[["pourquoi-kubernetes",6,6,"Pourquoi Kubernetes existe"],["histoire-kubernetes",8,7,"D’où vient Kubernetes"],["kubernetes-aujourdhui",6,6,"Kubernetes aujourd’hui"]]},{"t":"Les bases","l":[["processus-noyau",5,6,"Programme, processus et noyau"],["ip-ports",5,6,"Adresses IP et ports"],["dns-bases",5,5,"Le DNS"],["nat-pare-feu",5,6,"NAT et pare-feu"]]},{"t":"Fondamentaux","l":[["conteneur-ou-vm",6,7,"Conteneur ou machine virtuelle"],["namespaces",6,8,"Namespaces : l’illusion d’être seul"],["cgroups",6,7,"cgroups : limiter les ressources"]]},{"t":"Images","l":[["couches",6,7,"Couches et copy-on-write"],["dockerfile-cache",6,8,"Dockerfile et cache de build"],["registres",6,6,"Registres et tags"]]},{"t":"Réseau des conteneurs","l":[["bridge-veth",6,8,"Bridge et paires veth"],["publier-port",6,6,"Publier un port"],["compose",6,7,"Docker Compose"]]},{"t":"Kubernetes","l":[["plan-de-controle",6,8,"Le plan de contrôle"],["objets-kubectl",6,8,"Objets YAML et kubectl"],["reconciliation",6,6,"La boucle de réconciliation"],["pods",6,7,"Pods"],["charges",6,8,"StatefulSet, DaemonSet, Job"],["scheduler",6,7,"Le scheduler"]]},{"t":"Exposer","l":[["reseau-pods",5,7,"Le réseau des pods"],["services",6,7,"Services"],["ingress",6,6,"Ingress"],["gateway-api",5,7,"Gateway API"]]},{"t":"Configurer et stocker","l":[["config-secrets",6,7,"Configuration et secrets"],["stockage",6,7,"Stockage persistant"]]},{"t":"Ressources et mise à l’échelle","l":[["requests-limits",6,7,"Requests, limits et QoS"],["placement",6,8,"Placement avancé"],["autoscaling",6,7,"Autoscaling"],["autoscaling-avance",6,7,"VPA et KEDA"]]},{"t":"Déployer sans casser","l":[["sondes",6,7,"Sondes de santé"],["rolling-update",6,6,"Rolling update"],["blue-green-canari",5,7,"Blue/green et canari"],["cycle-de-vie",6,8,"Cycle de vie et arrêt propre"],["haute-dispo",5,7,"Haute disponibilité"],["livraison",5,7,"Helm, Kustomize et GitOps"]]},{"t":"Exploiter et dépanner","l":[["diagnostiquer",7,9,"Diagnostiquer un pod"],["depanner-reseau",6,8,"Dépanner le réseau et les Services"],["depanner-noeud",6,8,"Dépanner un nœud et le plan de contrôle"],["observabilite",6,8,"Logs, métriques et traces"],["versions-api",6,7,"Versions d’API et dépréciations"],["administrer",6,8,"Administrer un cluster"]]},{"t":"Sécuriser","l":[["rbac",6,7,"Namespaces et RBAC"],["network-policy",5,6,"NetworkPolicy"],["pod-securite",5,6,"Sécuriser les pods"],["chiffrement-audit",6,8,"Chiffrer les Secrets et auditer l’API"],["chaine-confiance",5,7,"Signature d’images et admission"]]},{"t":"Aller plus loin","l":[["service-mesh",6,7,"Service mesh"],["operateurs",6,7,"CRD et opérateurs"]]}]}};
 const ON_SITE=/\.github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const COURSES=[
- {key:'pid1',name:'PID 1',tag:'Linux, de l’allumage au shell',url:ON_SITE?'pid1/':'https://claude.ai/artifact/SNhLZgXLUjJiJWZsUdneqx',store:'pid1-prog',langs:'Français',
-  desc:'Ce qui se passe dans une machine Linux, de l’appui sur le bouton jusqu’au shell : démarrage, noyau, mémoire, processus, fichiers, droits, réseau, services, et les outils pour diagnostiquer une panne.',
-  mark:'<svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#d08a3c" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M17 3v4M22 3v4M12 27v4M17 27v4M22 27v4M3 12h4M3 17h4M3 22h4M27 12h4M27 17h4M27 22h4"/></g><rect x="7" y="7" width="20" height="20" rx="2.5" fill="#e4ede7"/><circle cx="11.5" cy="11.5" r="1.6" fill="#0d3226"/><text x="17" y="21.2" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0d3226">1</text></svg>'},
- {key:'docked',name:'Docked',tag:'Conteneurs et Kubernetes, pas à pas',url:ON_SITE?'docked/':'https://claude.ai/artifact/H889NKhREsKbeQ9amk3oRU',store:'docked-prog',langs:'Français, English',
-  desc:'Pourquoi les conteneurs existent, comment Docker les construit, puis comment Kubernetes les déploie, les expose, les fait grandir, les met à jour sans coupure et les sécurise.',
-  mark:'<svg width="64" height="64" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 31 11 17 19 3 11Z" fill="#f47a4b"/><path d="M3 11 17 19v12L3 23Z" fill="#d94c1b"/><path d="M31 11 17 19v12l14-8Z" fill="#b23d14"/><path d="M6 14.5v9M9 16v9M12 17.8v9M22 17.8v9M25 16v9M28 14.5v9" stroke="#000" stroke-opacity=".22" stroke-width="1.2"/></svg>'}];
+ {key:'pid1',name:'PID 1',tag:'Linux, de l’allumage au shell',theme:'Système',level:'Débutant',url:ON_SITE?'pid1/':'https://claude.ai/artifact/SNhLZgXLUjJiJWZsUdneqx',store:'pid1-prog',color:'var(--pid1)',deep:'#0d3226',mark:'<svg width="40" height="40" viewBox="0 0 34 34" aria-hidden="true"><g stroke="#d08a3c" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M17 3v4M22 3v4M12 27v4M17 27v4M22 27v4M3 12h4M3 17h4M3 22h4M27 12h4M27 17h4M27 22h4"/></g><rect x="7" y="7" width="20" height="20" rx="2.5" fill="#e4ede7"/><circle cx="11.5" cy="11.5" r="1.6" fill="#0d3226"/><text x="17" y="21.2" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="700" fill="#0d3226">1</text></svg>'},
+ {key:'docked',name:'Docked',tag:'Conteneurs et Kubernetes, pas à pas',theme:'Conteneurs',level:'Débutant',url:ON_SITE?'docked/':'https://claude.ai/artifact/H889NKhREsKbeQ9amk3oRU',store:'docked-prog',color:'var(--docked)',deep:'#13201f',mark:'<svg width="40" height="40" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 31 11 17 19 3 11Z" fill="#f47a4b"/><path d="M3 11 17 19v12L3 23Z" fill="#d94c1b"/><path d="M31 11 17 19v12l14-8Z" fill="#b23d14"/><path d="M6 14.5v9M9 16v9M12 17.8v9M22 17.8v9M25 16v9M28 14.5v9" stroke="#000" stroke-opacity=".22" stroke-width="1.2"/></svg>'}];
+const PATHS=[{name:'Linux → Kubernetes',keys:['pid1','docked']}];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const dur=m=>{m=Math.round(m/5)*5;const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+String(r).padStart(2,'0'):''}`:`${r} min`};
 const link=(c,id)=>c.url+(id?'#'+id:'');
+const $=id=>document.getElementById(id);
 // progress, read from what each course stores in this browser (same site only)
-COURSES.forEach(c=>{
-  let p={};try{p=JSON.parse(localStorage.getItem(c.store)||'{}')||{}}catch(e){}
-  const m=MANIFEST[c.key];c.chapters=m.chapters;c.lessons=m.chapters.flatMap(ch=>ch.l);
-  c.isDone=l=>(p[l[0]]??-1)>=l[1]-1;c.started=l=>(p[l[0]]??-1)>=0;
-  c.done=c.lessons.filter(c.isDone).length;c.total=c.lessons.length;c.min=c.lessons.reduce((s,l)=>s+l[2],0);
-  c.next=c.lessons.find(l=>!c.isDone(l));c.any=c.lessons.some(c.started);
-});
-const [P,D]=COURSES;
-// parcours
-document.getElementById('routeSub').textContent=`${P.total+D.total} leçons, environ ${dur(P.min+D.min)} de lecture, en deux formations.`;
-document.getElementById('track').innerHTML=COURSES.map((c,i)=>`
-  <div class="leg leg-${c.key}" style="flex:${c.total}">
-    <div class="leg-name"><span class="step-no" aria-hidden="true">${i+1}</span><strong>${esc(c.name)}</strong><span>${c.done}/${c.total} leçons</span></div>
-    <div class="bar" role="img" aria-label="${esc(c.name)} : ${c.done} leçons terminées sur ${c.total}">${c.chapters.map(ch=>{const d=ch.l.filter(c.isDone).length;return `<a class="chap" href="${esc(link(c,ch.l[0][0]))}" style="flex:${ch.l.length}" title="${esc(ch.t)} : ${d}/${ch.l.length} leçons"><i style="width:${100*d/ch.l.length}%"></i></a>`}).join('')}</div>
-    <p class="leg-meta">${esc(c.tag)} · ${c.chapters.length} chapitres · environ ${dur(c.min)}</p>
-  </div>`).join('');
-const rb=document.getElementById('routeBtn');
-const cur=P.next?P:(D.next?D:null);
-if(!P.any&&!D.any){rb.textContent='Commencer le parcours';rb.href=link(P,P.lessons[0][0])}
-else if(cur){rb.innerHTML=`Reprendre <small>${esc(cur.name)} : ${esc(cur.next[3])}</small>`;rb.href=link(cur,cur.next[0])}
-else{rb.textContent='Parcours terminé : revoir PID 1';rb.href=link(P)}
-// formations
-document.getElementById('courses').innerHTML=COURSES.map(c=>{
-  const btn=c.any&&c.next?`<a class="btn main" href="${esc(link(c,c.next[0]))}">Reprendre <small>${esc(c.next[3])}</small></a>`:`<a class="btn main" href="${esc(link(c,c.lessons[0][0]))}">${c.any?'Revoir la formation':'Commencer'}</a>`;
-  return `<article class="course course-${c.key}" aria-labelledby="t-${c.key}">
-    <div class="mark">${c.mark}</div>
-    <div class="body">
-      <h3 id="t-${c.key}">${esc(c.name)}</h3><p class="tag">${esc(c.tag)}</p>
-      <p class="desc">${esc(c.desc)}</p>
-      <div class="facts"><span><b>${c.total}</b> leçons</span><span><b>${c.chapters.length}</b> chapitres</span><span>environ <b>${dur(c.min)}</b></span><span>de débutant à avancé</span><span>${esc(c.langs)}</span></div>
-      <div class="prog"><div class="pbar" role="progressbar" aria-label="Progression dans ${esc(c.name)}" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><i style="width:${100*c.done/c.total}%"></i></div><span>${c.done} / ${c.total} leçons terminées</span></div>
-      <div class="actions">${btn}</div>
-      <details><summary>Voir le programme</summary><ol class="plan">${c.chapters.map(ch=>{const d=ch.l.filter(c.isDone).length;return `<li><a href="${esc(link(c,ch.l[0][0]))}">${esc(ch.t)}</a><span>${d?d+'/':''}${ch.l.length} leçon${ch.l.length>1?'s':''}</span></li>`}).join('')}</ol></details>
-    </div></article>`}).join('');
-document.querySelectorAll('[data-go]').forEach(a=>{const c=COURSES.find(x=>x.key===a.dataset.go);a.href=link(c,a.dataset.lesson||'')});
+COURSES.forEach(c=>{let p={};try{p=JSON.parse(localStorage.getItem(c.store)||'{}')||{}}catch(e){}
+ c.chapters=MANIFEST[c.key].chapters;c.lessons=c.chapters.flatMap(ch=>ch.l.map(l=>({id:l[0],steps:l[1],min:l[2],t:l[3],ch:ch.t})));
+ c.isDone=l=>(p[l.id]??-1)>=l.steps-1;c.started=l=>(p[l.id]??-1)>=0;
+ c.done=c.lessons.filter(c.isDone).length;c.total=c.lessons.length;c.min=c.lessons.reduce((s,l)=>s+l.min,0);
+ c.next=c.lessons.find(l=>!c.isDone(l));c.any=c.lessons.some(c.started);
+ c.state=c.done===c.total?'done':c.any?'going':'todo'});
+const STATES=[['todo','À commencer'],['going','En cours'],['done','Terminées']];
+const F={path:null,theme:null,state:null,level:null,q:''};
+const ico=c=>`<span class="ico" style="background:${c.deep}" aria-hidden="true">${c.mark}</span>`;
+const action=c=>c.state==='done'?['Revoir',link(c)]:c.any?['Reprendre',link(c,c.next.id)]:['Commencer',link(c,c.lessons[0].id)];
+
+// next lesson: first course of the main path that is not finished
+function renderNext(){const order=PATHS[0].keys.map(k=>COURSES.find(c=>c.key===k));
+ const cur=order.find(c=>c.any&&c.state!=='done')||order.find(c=>c.state!=='done');
+ const el=$('next');
+ if(!cur){el.innerHTML=`<small>Bravo</small><h1>Tout est terminé</h1><p>Tu as fini toutes les formations. Tu peux en revoir une ci-dessous.</p>`;return}
+ const l=cur.next,first=!COURSES.some(c=>c.any);
+ el.innerHTML=`<small>${first?'Pour commencer':'Prochaine leçon'}</small><h1>${esc(l.t)}</h1><p>${esc(cur.name)} · ${esc(l.ch)} · ${l.min} min</p><a class="btn main" href="${esc(link(cur,l.id))}">${first?'Commencer':'Continuer'} ▶</a>`}
+function renderGoing(){const g=COURSES.filter(c=>c.any);
+ $('going').innerHTML=g.length?g.map(c=>`<a href="${esc(action(c)[1])}"><span class="ico" style="background:${c.deep}" aria-hidden="true">${c.mark}</span><b>${esc(c.name)}</b>${c.state==='done'?'<span class="ok">✓</span>':`<span>${c.done}/${c.total}</span>`}</a>`).join('')
+ :'<p class="empty">Rien en cours pour l’instant. Choisis une formation ci-dessous.</p>'}
+function match(c){return (!F.path||PATHS.find(p=>p.name===F.path).keys.includes(c.key))&&(!F.theme||c.theme===F.theme)&&(!F.state||c.state===F.state)&&(!F.level||c.level===F.level)
+ &&(!F.q||norm(c.name+' '+c.tag+' '+c.theme+' '+c.chapters.map(ch=>ch.t).join(' ')+' '+c.lessons.map(l=>l.t).join(' ')).includes(norm(F.q)))}
+function renderFilters(){const cnt=(f,v)=>COURSES.filter(c=>match({...c})&&true).length;
+ const btn=(grp,v,label,n)=>`<button class="filt" type="button" data-g="${grp}" data-v="${esc(v)}" aria-pressed="${F[grp]===v}" ${n?'':'disabled'}>${esc(label)}<span>${n}</span></button>`;
+ const themes=[...new Set(COURSES.map(c=>c.theme))];
+ $('filters').innerHTML=`<h2>Parcours</h2>${PATHS.map(p=>btn('path',p.name,p.name,p.keys.length)).join('')}<hr>
+ <h2>Thème</h2>${themes.map(t=>btn('theme',t,t,COURSES.filter(c=>c.theme===t).length)).join('')}<hr>
+ <h2>État</h2>${STATES.map(([k,l])=>btn('state',k,l,COURSES.filter(c=>c.state===k).length)).join('')}
+ ${F.path||F.theme||F.state||F.level?'<button class="reset" type="button" id="reset">Effacer les filtres</button>':''}`;
+ document.querySelectorAll('.filt').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;F[g]=F[g]===b.dataset.v?null:b.dataset.v;render()}));
+ const r=$('reset');if(r)r.addEventListener('click',()=>{F.path=F.theme=F.state=F.level=null;render()})}
+function renderChips(shown){const levels=[...new Set(COURSES.map(c=>c.level))];
+ $('chips').innerHTML=(levels.length>1?`<button type="button" data-l="" aria-pressed="${!F.level}">Toutes</button>`+levels.map(l=>`<button type="button" data-l="${esc(l)}" aria-pressed="${F.level===l}">${esc(l)}</button>`).join(''):'')
+ +`<span class="count">${shown} formation${shown>1?'s':''} sur ${COURSES.length}</span>`;
+ document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{F.level=b.dataset.l||null;render()}))}
+function renderList(){let cs=COURSES.filter(match);
+ if(F.path){const k=PATHS.find(p=>p.name===F.path).keys;cs.sort((a,b)=>k.indexOf(a.key)-k.indexOf(b.key))}
+ $('list').innerHTML=cs.length?cs.map(c=>{const [lab,href]=action(c);return `<article class="row box" aria-labelledby="t-${c.key}">${ico(c)}
+  <div><h3 id="t-${c.key}">${esc(c.name)}</h3><p class="tag">${esc(c.tag)}</p></div>
+  <div class="meta"><span>${c.total} leçons · ≈ ${dur(c.min)} · ${esc(c.theme)}</span><div class="mini" role="progressbar" aria-label="Progression dans ${esc(c.name)}" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><i style="width:${100*c.done/c.total}%;background:${c.color}"></i></div><span>${c.done} / ${c.total} leçons terminées</span></div>
+  <a class="btn sm ${c.state==='done'?'ghost':'main'}" href="${esc(href)}">${lab}</a>
+  <details><summary>Voir le programme (${c.chapters.length} chapitres)</summary><ol class="plan">${c.chapters.map(ch=>`<li><a href="${esc(link(c,ch.l[0][0]))}">${esc(ch.t)}</a><span>${ch.l.length} leçon${ch.l.length>1?'s':''}</span></li>`).join('')}</ol></details></article>`}).join('')
+ :'<p class="none box">Aucune formation ne correspond. <button class="reset" type="button" id="reset2">Effacer la recherche et les filtres</button></p>';
+ const r=$('reset2');if(r)r.addEventListener('click',()=>{F.path=F.theme=F.state=F.level=null;F.q='';$('q').value='';render()});
+ return cs.length}
+function renderHits(){if(F.q.trim().length<2){$('hits').innerHTML='';return}
+ const q=norm(F.q.trim()),hits=[];
+ COURSES.forEach(c=>c.lessons.forEach(l=>{if(norm(l.t).includes(q)||norm(l.ch).includes(q))hits.push([c,l])}));
+ const hl=t=>{const n=norm(t),i=n.indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+ $('hits').innerHTML=hits.length?`<section class="hits box" aria-labelledby="hitsT"><h2 id="hitsT">Leçons trouvées (${hits.length})</h2>${hits.slice(0,8).map(([c,l])=>`<a href="${esc(link(c,l.id))}"><b>${hl(l.t)}</b><span>${esc(c.name)} · ${hl(l.ch)}</span></a>`).join('')}${hits.length>8?`<p class="none" style="padding:8px 0 0">… et ${hits.length-8} autre${hits.length-8>1?'s':''} : précise ta recherche.</p>`:''}</section>`:''}
+function render(){renderNext();renderGoing();renderFilters();renderHits();const n=renderList();renderChips(n)}
+$('q').addEventListener('input',e=>{F.q=e.target.value;renderFilters();renderHits();renderChips(renderList())});
+render();
+// the mascot jumps and counts
+(()=>{const m=$('mascot'),b=$('bubble');let n=0,t;
+ m.addEventListener('click',()=>{n++;b.textContent=n===1?'Okidoki !':'Okidoki ×'+n;m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump','talk');clearTimeout(t);t=setTimeout(()=>m.classList.remove('talk'),1500)});
+ m.addEventListener('animationend',e=>{if(e.animationName==='jump')m.classList.remove('jump')});})();
 // theme: a day/night switch; follows the system until the first click
 (()=>{const btn=document.getElementById('themeBtn'),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
  const ICON={light:'<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',dark:'<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M14.8 11.2A6.4 6.4 0 0 1 6.8 3.2a6.4 6.4 0 1 0 8 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
@@ -270,10 +249,6 @@ document.querySelectorAll('[data-go]').forEach(a=>{const c=COURSES.find(x=>x.key
  btn.addEventListener('click',()=>{theme=shown()==='dark'?'light':'dark';try{localStorage.setItem('okidoki-theme',theme)}catch(e){}apply()});
  mq.addEventListener('change',()=>{if(!theme)apply()});apply();})();
 
-// okidoki: a tap on the moustache makes it bounce and talk
-(()=>{const st=document.getElementById('stache');let t;
- st.addEventListener('click',()=>{st.classList.remove('boing');void st.offsetWidth;st.classList.add('boing','talk');clearTimeout(t);t=setTimeout(()=>st.classList.remove('talk'),1400)});
- st.addEventListener('animationend',e=>{if(e.animationName==='boing')st.classList.remove('boing')});})();
 </script>
 </body>
 </html>
