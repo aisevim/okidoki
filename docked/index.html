@@ -6511,7 +6511,7 @@ function legend(){
   $('legend').style.display=used.size?'':'none';
 }
 function docLinks(les,st){
-  if(!les.refs.length)return '';
+  return '';
   const txt=(st.t+' '+st.p+' '+(st.simple||'')).toLowerCase();
   const sc=r=>r[0].replace(/^[^:]*:\s*/,'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>3&&txt.includes(w)).length;
   const rs=les.refs.map((r,i)=>[r,sc(r),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>x[0]);
