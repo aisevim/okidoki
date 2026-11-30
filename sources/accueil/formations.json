@@ -1,0 +1,35 @@
+{
+ "formations": [
+  {
+   "id": "pid1",
+   "nom": "PID 1",
+   "accroche": "Linux, de l’allumage au shell",
+   "theme": "Système",
+   "niveau": "Débutant",
+   "apercu": "https://claude.ai/artifact/SNhLZgXLUjJiJWZsUdneqx",
+   "couleur": "#2f9c86",
+   "fond": "#0d3226",
+   "logo": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 34 34\" aria-hidden=\"true\"><g stroke=\"#d08a3c\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 3v4M17 3v4M22 3v4M12 27v4M17 27v4M22 27v4M3 12h4M3 17h4M3 22h4M27 12h4M27 17h4M27 22h4\"/></g><rect x=\"7\" y=\"7\" width=\"20\" height=\"20\" rx=\"2.5\" fill=\"#e4ede7\"/><circle cx=\"11.5\" cy=\"11.5\" r=\"1.6\" fill=\"#0d3226\"/><text x=\"17\" y=\"21.2\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" font-weight=\"700\" fill=\"#0d3226\">1</text></svg>"
+  },
+  {
+   "id": "docked",
+   "nom": "Docked",
+   "accroche": "Conteneurs et Kubernetes, pas à pas",
+   "theme": "Conteneurs",
+   "niveau": "Débutant",
+   "apercu": "https://claude.ai/artifact/H889NKhREsKbeQ9amk3oRU",
+   "couleur": "#ef5a24",
+   "fond": "#13201f",
+   "logo": "<svg width=\"40\" height=\"40\" viewBox=\"0 0 34 34\" aria-hidden=\"true\"><path d=\"M17 3 31 11 17 19 3 11Z\" fill=\"#f47a4b\"/><path d=\"M3 11 17 19v12L3 23Z\" fill=\"#d94c1b\"/><path d=\"M31 11 17 19v12l14-8Z\" fill=\"#b23d14\"/><path d=\"M6 14.5v9M9 16v9M12 17.8v9M22 17.8v9M25 16v9M28 14.5v9\" stroke=\"#000\" stroke-opacity=\".22\" stroke-width=\"1.2\"/></svg>"
+  }
+ ],
+ "parcours": [
+  {
+   "nom": "Linux → Kubernetes",
+   "formations": [
+    "pid1",
+    "docked"
+   ]
+  }
+ ]
+}

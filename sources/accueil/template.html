@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>okidoki · Formations Linux, conteneurs et Kubernetes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -5 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='#ffc83d' d='M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z'/%3E%3Cpath fill='#c7861f' d='M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z'/%3E%3Cpath fill='#ffc83d' d='M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z'/%3E%3C/svg%3E">
+<meta name="description" content="Des formations interactives qui partent de zéro : Linux de l’allumage au shell, puis les conteneurs et Kubernetes.">
+<script>try{const t=(localStorage.getItem('okidoki-theme')||localStorage.getItem('socle-theme'));if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Pixelify+Sans:wght@500..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9e6fb,#1b1640);--panel:light-dark(#ffffff,#262056);--panel2:light-dark(#f4f2ff,#211b4a);
+--ink:light-dark(#1b1640,#f5f2ff);--ink2:light-dark(#575181,#bab3e2);--line:light-dark(#cdc6ee,#3d3578);--empty:light-dark(#dcd7f5,#342d6c);
+--hard:light-dark(#1b1640,#0b0920);--gold:#ffc83d;--focus:light-dark(#1b1640,#ffc83d);
+--stache:light-dark(#2b2160,#ffc83d);--stache-shade:light-dark(#120c38,#c7861f);--stache-shine:light-dark(#5a4ca8,#fff0b8);
+--pid1:#2f9c86;--docked:#ef5a24;--ok:light-dark(#1f8a5b,#4be0a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3,h4,.brand b,.btn,.pix{font-family:"Pixelify Sans",system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0;letter-spacing:0}
+p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.box{background:var(--panel);border:3px solid var(--hard);box-shadow:6px 6px 0 var(--hard)}
+.px-body,.px-eyes{fill:var(--stache)}.px-shade{fill:var(--stache-shade)}.px-shine{fill:var(--stache-shine)}
+
+/* header */
+header{display:flex;align-items:center;gap:18px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand b{font-size:27px}
+.brand svg{overflow:visible}.brand:hover svg{animation:hop .5s steps(1,end)}
+.search{position:relative;flex:1;max-width:400px;margin-left:auto}
+.search input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:3px solid var(--hard);padding:9px 12px 9px 36px;outline:none}
+.search input::placeholder{color:var(--ink2)}
+.search input:focus{border-color:var(--gold)}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink2)}
+.themebtn{flex:none;width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--hard);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--hard)}
+.themebtn:active{transform:translateY(4px);box-shadow:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;padding:9px 16px;text-decoration:none;white-space:nowrap;border:3px solid var(--hard);box-shadow:0 5px 0 var(--hard);background:var(--panel);color:var(--ink);transition:transform .06s,box-shadow .06s;cursor:pointer}
+.btn.main{background:var(--gold);color:#1b1640}
+.btn.main:hover{background:#ffd666}
+.btn.ghost:hover{background:var(--panel2)}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn.sm{font-size:15px;padding:6px 12px;box-shadow:0 4px 0 var(--hard)}
+
+/* top */
+.top{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;margin-top:6px}
+.next{padding:22px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.next small{color:var(--ink2);font-size:14.5px}
+.next h1{font-size:30px}
+.next p{color:var(--ink2)}
+.next .btn{margin-top:14px}
+.going{padding:18px 20px}
+.going h2{font-size:19px;margin-bottom:8px}
+.going a{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:2px solid var(--line);text-decoration:none}
+.going .ico{width:34px;height:34px;border-width:2px}.going .ico svg{width:24px;height:24px}
+.going a b{font-family:"Pixelify Sans",sans-serif;font-weight:600;flex:1}
+.going a span{color:var(--ink2);font-size:14px}
+.going a span.ok{color:var(--ok);font-weight:700}
+.going a:hover b{text-decoration:underline}
+.going .empty{color:var(--ink2);font-size:15px;padding-top:8px;border-top:2px solid var(--line)}
+
+/* layout */
+.lay{display:grid;grid-template-columns:240px 1fr;gap:26px;margin-top:30px;align-items:start}
+.side{padding:18px}
+.mascot{display:block;margin:0 auto 12px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.mascot svg{display:block;overflow:visible}
+.mascot.jump svg{animation:jump .6s steps(1,end)}
+.mascot.jump .px-eyes{transform:scaleY(.34)}
+.mascot svg .px-eyes{transform-box:fill-box;transform-origin:center bottom;animation:blink 5s steps(1,end) 2s infinite}
+.bubble{position:absolute;left:50%;top:-34px;transform:translateX(-50%) scale(.6);padding:3px 9px;background:var(--panel);border:3px solid var(--hard);font:700 14px "Pixelify Sans",sans-serif;white-space:nowrap;opacity:0;transition:opacity .1s,transform .15s steps(2);pointer-events:none}
+.mascot.talk .bubble{opacity:1;transform:translateX(-50%)}
+.side h2{font-size:17px;margin:4px 0 6px}
+.side hr{border:0;border-top:2px solid var(--line);margin:12px 0}
+.filt{display:flex;justify-content:space-between;align-items:center;width:100%;padding:5px 6px;margin:0 -6px;width:calc(100% + 12px);background:none;border:0;text-align:left;color:var(--ink2);font-size:15px;cursor:pointer}
+.filt:hover{color:var(--ink);background:var(--panel2)}
+.filt[aria-pressed=true]{color:#1b1640;background:var(--gold);font-weight:700}
+.filt span{font-size:14px}
+.filt:disabled{opacity:.45;cursor:default;background:none}
+.side .reset{margin-top:10px;background:none;border:0;padding:0;color:var(--ink2);font-size:14px;text-decoration:underline;cursor:pointer}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chips button{font-size:14.5px;padding:4px 11px;border:2px solid var(--hard);background:var(--panel);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#1b1640;font-weight:700}
+.chips .count{margin-left:auto;color:var(--ink2);font-size:14px}
+.list{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:auto 1fr 200px auto;gap:18px;align-items:center;padding:14px 18px}
+.ico{display:grid;place-items:center;width:56px;height:56px;border:3px solid var(--hard)}
+.ico svg{width:40px;height:40px}
+.row h3{font-size:22px}
+.row .tag{color:var(--ink2);font-size:14.5px;margin-top:2px}
+.row .meta{font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
+.mini{height:8px;background:var(--empty)}.mini i{display:block;height:100%}
+.row details{grid-column:2/-1;border-top:2px solid var(--line);padding-top:8px;margin-top:-4px}
+.row summary{cursor:pointer;font:600 15px "Pixelify Sans",sans-serif;color:var(--ink2);width:max-content}
+.plan{list-style:none;margin:10px 0 4px;padding:0;columns:2;column-gap:28px}
+.plan li{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.plan li a{text-decoration:none}.plan li a:hover{text-decoration:underline}
+.plan li span{color:var(--ink2);white-space:nowrap}
+.none{padding:22px;color:var(--ink2)}
+
+.hits{margin-bottom:18px;padding:14px 18px}
+.hits h2{font-size:17px;margin-bottom:6px}
+.hits a{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:2px solid var(--line);text-decoration:none}
+.hits a b{font-weight:600}.hits a span{color:var(--ink2);font-size:14px;margin-left:auto;white-space:nowrap}
+.hits a:hover b{text-decoration:underline}
+.hits mark{background:var(--gold);color:#1b1640}
+
+footer{margin:56px 0 0;padding:22px 0 40px;border-top:2px solid var(--line);color:var(--ink2);font-size:14.5px}
+
+@keyframes hop{0%{transform:none}25%{transform:translateY(-3px)}50%{transform:translateY(-4px)}75%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes jump{0%{transform:none}15%{transform:translateY(-8px)}30%{transform:translateY(-14px)}50%{transform:translateY(-16px)}70%{transform:translateY(-10px)}85%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes blink{0%,94%,100%{transform:none}95%,97%{transform:scaleY(.34)}}
+
+@media (max-width:900px){
+ .top{grid-template-columns:1fr}
+ .lay{grid-template-columns:1fr}
+ .side{order:2}
+ .row{grid-template-columns:auto 1fr auto}
+ .row .meta{grid-column:2/-1;grid-row:2}
+ .row details{grid-row:3}
+}
+@media (max-width:560px){
+ header{flex-wrap:wrap}
+ .search{order:3;max-width:none;flex-basis:100%}
+ .themebtn{margin-left:auto}
+ .row{grid-template-columns:auto 1fr;padding:14px}
+ .row .btn{grid-column:1/-1;grid-row:3;justify-self:start}
+ .row details{grid-row:4}
+ .ico{width:46px;height:46px}.ico svg{width:32px;height:32px}
+ .plan{columns:1}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="px-stache"><path class="px-body" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shade" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shine" d="M8 7h3v1h-3zM13 7h3v1h-3zM5 8h3v1h-3zM11 8h2v1h-2zM16 8h3v1h-3zM3 9h2v1h-2zM19 9h2v1h-2z"/><path class="px-eyes" d="M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z"/></g></defs></svg>
+<div class="wrap">
+<header>
+  <a class="brand" href="#" aria-label="okidoki, accueil"><svg width="48" height="26" viewBox="0 0 24 13" shape-rendering="crispEdges" aria-hidden="true"><use href="#px-stache"/></svg><b>okidoki</b></a>
+  <label class="search"><span class="sr">Chercher une formation ou une leçon</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h7v1H2zM1 3h1v6H1zM9 3h1v6H9zM2 9h7v1H2zM10 10h2v2h-2zM12 12h2v2h-2z" fill="currentColor"/></svg><input id="q" type="search" placeholder="Chercher une formation ou une leçon" autocomplete="off"></label>
+  <button class="themebtn" id="themeBtn" type="button"></button>
+</header>
+
+<div class="top">
+  <section class="next box" id="next" aria-label="Prochaine leçon"></section>
+  <section class="going box" aria-labelledby="goingT"><h2 id="goingT">En cours</h2><div id="going"></div></section>
+</div>
+
+<div class="lay">
+  <aside class="side box" aria-label="Filtres">
+    <button class="mascot" id="mascot" type="button" aria-label="Faire sauter le bonhomme"><span class="bubble" id="bubble" aria-hidden="true">Okidoki !</span><svg width="96" height="52" viewBox="0 0 24 13" shape-rendering="crispEdges" aria-hidden="true"><path class="px-body" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM4 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM0 6h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM23 6h1v1h-1zM0 7h1v1h-1zM8 7h3v1h-3zM13 7h3v1h-3zM23 7h1v1h-1zM1 8h1v1h-1zM5 8h14v1h-14zM22 8h1v1h-1zM2 9h20v1h-20zM3 10h18v1h-18zM5 11h14v1h-14zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shade" d="M2 4h2v1h-2zM20 4h2v1h-2zM1 5h1v1h-1zM22 5h1v1h-1zM3 6h2v1h-2zM19 6h2v1h-2zM0 7h1v1h-1zM23 7h1v1h-1zM1 8h1v1h-1zM22 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM3 10h2v1h-2zM19 10h2v1h-2zM5 11h3v1h-3zM11 11h2v1h-2zM16 11h3v1h-3zM8 12h3v1h-3zM13 12h3v1h-3z"/><path class="px-shine" d="M8 7h3v1h-3zM13 7h3v1h-3zM5 8h3v1h-3zM11 8h2v1h-2zM16 8h3v1h-3zM3 9h2v1h-2zM19 9h2v1h-2z"/><path class="px-eyes" d="M8 1h2v1h-2zM14 1h2v1h-2zM8 2h2v1h-2zM14 2h2v1h-2zM8 3h2v1h-2zM14 3h2v1h-2z"/></svg></button>
+    <div id="filters"></div>
+  </aside>
+  <main>
+    <div id="hits"></div>
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<footer><p>Ta progression est enregistrée dans ce navigateur, par chaque formation. Elle n’est envoyée nulle part.</p></footer>
+</div>
+<script>
+const MANIFEST=__MANIFEST__;
+const ON_SITE=/\.github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const FORMATIONS=__FORMATIONS__;
+const COURSES=FORMATIONS.formations.map(f=>({key:f.id,name:f.nom,tag:f.accroche,theme:f.theme,level:f.niveau,url:ON_SITE||!f.apercu?f.id+'/':f.apercu,store:f.id+'-prog',color:f.couleur,deep:f.fond,mark:f.logo}));
+const PATHS=FORMATIONS.parcours.map(p=>({name:p.nom,keys:p.formations}));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const dur=m=>{m=Math.round(m/5)*5;const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+String(r).padStart(2,'0'):''}`:`${r} min`};
+const link=(c,id)=>c.url+(id?'#'+id:'');
+const $=id=>document.getElementById(id);
+// progress, read from what each course stores in this browser (same site only)
+for(let i=COURSES.length-1;i>=0;i--)if(!MANIFEST[COURSES[i].key]){console.warn('pas de programme pour',COURSES[i].key);COURSES.splice(i,1)}
+COURSES.forEach(c=>{let p={};try{p=JSON.parse(localStorage.getItem(c.store)||'{}')||{}}catch(e){}
+ c.chapters=MANIFEST[c.key].chapters;c.lessons=c.chapters.flatMap(ch=>ch.l.map(l=>({id:l[0],steps:l[1],min:l[2],t:l[3],ch:ch.t})));
+ c.isDone=l=>(p[l.id]??-1)>=l.steps-1;c.started=l=>(p[l.id]??-1)>=0;
+ c.done=c.lessons.filter(c.isDone).length;c.total=c.lessons.length;c.min=c.lessons.reduce((s,l)=>s+l.min,0);
+ c.next=c.lessons.find(l=>!c.isDone(l));c.any=c.lessons.some(c.started);
+ c.state=c.done===c.total?'done':c.any?'going':'todo'});
+const STATES=[['todo','À commencer'],['going','En cours'],['done','Terminées']];
+const F={path:null,theme:null,state:null,level:null,q:''};
+const ico=c=>`<span class="ico" style="background:${c.deep}" aria-hidden="true">${c.mark}</span>`;
+const action=c=>c.state==='done'?['Revoir',link(c)]:c.any?['Reprendre',link(c,c.next.id)]:['Commencer',link(c,c.lessons[0].id)];
+
+// next lesson: first course of the main path that is not finished
+function renderNext(){const order=[...new Set([...(PATHS[0]?PATHS[0].keys:[]),...COURSES.map(c=>c.key)])].map(k=>COURSES.find(c=>c.key===k)).filter(Boolean);
+ const cur=order.find(c=>c.any&&c.state!=='done')||order.find(c=>c.state!=='done');
+ const el=$('next');
+ if(!cur){el.innerHTML=`<small>Bravo</small><h1>Tout est terminé</h1><p>Tu as fini toutes les formations. Tu peux en revoir une ci-dessous.</p>`;return}
+ const l=cur.next,first=!COURSES.some(c=>c.any);
+ el.innerHTML=`<small>${first?'Pour commencer':'Prochaine leçon'}</small><h1>${esc(l.t)}</h1><p>${esc(cur.name)} · ${esc(l.ch)} · ${l.min} min</p><a class="btn main" href="${esc(link(cur,l.id))}">${first?'Commencer':'Continuer'} ▶</a>`}
+function renderGoing(){const g=COURSES.filter(c=>c.any);
+ $('going').innerHTML=g.length?g.map(c=>`<a href="${esc(action(c)[1])}"><span class="ico" style="background:${c.deep}" aria-hidden="true">${c.mark}</span><b>${esc(c.name)}</b>${c.state==='done'?'<span class="ok">✓</span>':`<span>${c.done}/${c.total}</span>`}</a>`).join('')
+ :'<p class="empty">Rien en cours pour l’instant. Choisis une formation ci-dessous.</p>'}
+function match(c){return (!F.path||PATHS.find(p=>p.name===F.path).keys.includes(c.key))&&(!F.theme||c.theme===F.theme)&&(!F.state||c.state===F.state)&&(!F.level||c.level===F.level)
+ &&(!F.q||norm(c.name+' '+c.tag+' '+c.theme+' '+c.chapters.map(ch=>ch.t).join(' ')+' '+c.lessons.map(l=>l.t).join(' ')).includes(norm(F.q)))}
+function renderFilters(){const cnt=(f,v)=>COURSES.filter(c=>match({...c})&&true).length;
+ const btn=(grp,v,label,n)=>`<button class="filt" type="button" data-g="${grp}" data-v="${esc(v)}" aria-pressed="${F[grp]===v}" ${n?'':'disabled'}>${esc(label)}<span>${n}</span></button>`;
+ const themes=[...new Set(COURSES.map(c=>c.theme))];
+ $('filters').innerHTML=`<h2>Parcours</h2>${PATHS.map(p=>btn('path',p.name,p.name,p.keys.length)).join('')}<hr>
+ <h2>Thème</h2>${themes.map(t=>btn('theme',t,t,COURSES.filter(c=>c.theme===t).length)).join('')}<hr>
+ <h2>État</h2>${STATES.map(([k,l])=>btn('state',k,l,COURSES.filter(c=>c.state===k).length)).join('')}
+ ${F.path||F.theme||F.state||F.level?'<button class="reset" type="button" id="reset">Effacer les filtres</button>':''}`;
+ document.querySelectorAll('.filt').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.g;F[g]=F[g]===b.dataset.v?null:b.dataset.v;render()}));
+ const r=$('reset');if(r)r.addEventListener('click',()=>{F.path=F.theme=F.state=F.level=null;render()})}
+function renderChips(shown){const levels=[...new Set(COURSES.map(c=>c.level))];
+ $('chips').innerHTML=(levels.length>1?`<button type="button" data-l="" aria-pressed="${!F.level}">Toutes</button>`+levels.map(l=>`<button type="button" data-l="${esc(l)}" aria-pressed="${F.level===l}">${esc(l)}</button>`).join(''):'')
+ +`<span class="count">${shown} formation${shown>1?'s':''} sur ${COURSES.length}</span>`;
+ document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{F.level=b.dataset.l||null;render()}))}
+function renderList(){let cs=COURSES.filter(match);
+ if(F.path){const k=PATHS.find(p=>p.name===F.path).keys;cs.sort((a,b)=>k.indexOf(a.key)-k.indexOf(b.key))}
+ $('list').innerHTML=cs.length?cs.map(c=>{const [lab,href]=action(c);return `<article class="row box" aria-labelledby="t-${c.key}">${ico(c)}
+  <div><h3 id="t-${c.key}">${esc(c.name)}</h3><p class="tag">${esc(c.tag)}</p></div>
+  <div class="meta"><span>${c.total} leçon${c.total>1?"s":""} · ≈ ${dur(c.min)} · ${esc(c.theme)}</span><div class="mini" role="progressbar" aria-label="Progression dans ${esc(c.name)}" aria-valuemin="0" aria-valuemax="${c.total}" aria-valuenow="${c.done}"><i style="width:${100*c.done/c.total}%;background:${c.color}"></i></div><span>${c.done} / ${c.total} leçon${c.total>1?"s":""} terminée${c.total>1?"s":""}</span></div>
+  <a class="btn sm ${c.state==='done'?'ghost':'main'}" href="${esc(href)}">${lab}</a>
+  <details><summary>Voir le programme (${c.chapters.length} chapitre${c.chapters.length>1?"s":""})</summary><ol class="plan">${c.chapters.map(ch=>`<li><a href="${esc(link(c,ch.l[0][0]))}">${esc(ch.t)}</a><span>${ch.l.length} leçon${ch.l.length>1?'s':''}</span></li>`).join('')}</ol></details></article>`}).join('')
+ :'<p class="none box">Aucune formation ne correspond. <button class="reset" type="button" id="reset2">Effacer la recherche et les filtres</button></p>';
+ const r=$('reset2');if(r)r.addEventListener('click',()=>{F.path=F.theme=F.state=F.level=null;F.q='';$('q').value='';render()});
+ return cs.length}
+function renderHits(){if(F.q.trim().length<2){$('hits').innerHTML='';return}
+ const q=norm(F.q.trim()),hits=[];
+ COURSES.forEach(c=>c.lessons.forEach(l=>{if(norm(l.t).includes(q)||norm(l.ch).includes(q))hits.push([c,l])}));
+ const hl=t=>{const n=norm(t),i=n.indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
+ $('hits').innerHTML=hits.length?`<section class="hits box" aria-labelledby="hitsT"><h2 id="hitsT">Leçons trouvées (${hits.length})</h2>${hits.slice(0,8).map(([c,l])=>`<a href="${esc(link(c,l.id))}"><b>${hl(l.t)}</b><span>${esc(c.name)} · ${hl(l.ch)}</span></a>`).join('')}${hits.length>8?`<p class="none" style="padding:8px 0 0">… et ${hits.length-8} autre${hits.length-8>1?'s':''} : précise ta recherche.</p>`:''}</section>`:''}
+function render(){renderNext();renderGoing();renderFilters();renderHits();const n=renderList();renderChips(n)}
+$('q').addEventListener('input',e=>{F.q=e.target.value;renderFilters();renderHits();renderChips(renderList())});
+render();
+// the mascot jumps and counts
+(()=>{const m=$('mascot'),b=$('bubble');let n=0,t;
+ m.addEventListener('click',()=>{n++;b.textContent=n===1?'Okidoki !':'Okidoki ×'+n;m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump','talk');clearTimeout(t);t=setTimeout(()=>m.classList.remove('talk'),1500)});
+ m.addEventListener('animationend',e=>{if(e.animationName==='jump')m.classList.remove('jump')});})();
+// theme: a day/night switch; follows the system until the first click
+(()=>{const btn=document.getElementById('themeBtn'),root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+ const ICON={light:'<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2M9 14.5v2M1.5 9h2M14.5 9h2M3.7 3.7l1.4 1.4M12.9 12.9l1.4 1.4M3.7 14.3l1.4-1.4M12.9 5.1l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',dark:'<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M14.8 11.2A6.4 6.4 0 0 1 6.8 3.2a6.4 6.4 0 1 0 8 8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'};
+ let theme=null;try{const t=(localStorage.getItem('okidoki-theme')||localStorage.getItem('socle-theme'));if(t==='light'||t==='dark')theme=t}catch(e){}
+ const shown=()=>theme||(mq.matches?'dark':'light');
+ const apply=()=>{if(theme)root.dataset.theme=theme;else delete root.dataset.theme;const next=shown()==='dark'?'light':'dark';const l=next==='dark'?'Passer en thème sombre':'Passer en thème clair';btn.innerHTML=ICON[next];btn.title=l;btn.setAttribute('aria-label',l)};
+ btn.addEventListener('click',()=>{theme=shown()==='dark'?'light':'dark';try{localStorage.setItem('okidoki-theme',theme)}catch(e){}apply()});
+ mq.addEventListener('change',()=>{if(!theme)apply()});apply();})();
+
+</script>
+</body>
+</html>

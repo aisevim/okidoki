@@ -1,0 +1,128 @@
+/* ================================================================
+   09 · Le shell
+   ================================================================ */
+
+L({id:'le-shell',t:'Ce que fait le shell',sub:'De la ligne tapée au programme lancé.',min:7,lvl:'Débutant',
+learn:['Décrire comment le shell lit et découpe une ligne','Prévoir le résultat des expansions : variables, jokers, guillemets','Expliquer comment le shell trouve une commande grâce au PATH','Utiliser les variables d’environnement'],pre:['naissance-processus'],
+refs:[['GNU Bash : manuel de référence','https://www.gnu.org/software/bash/manual/bash.html'],['Linux : environ(7)','https://man7.org/linux/man-pages/man7/environ.7.html'],['POSIX : Shell Command Language','https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html'],['Linux : execve(2)','https://man7.org/linux/man-pages/man2/execve.2.html']],
+wires:[['term','sh'],['sh','path'],['path','bin'],['sh','kid']],
+nodes:[
+N('term',0,0,1.6,1.2,1.2,'violet','terminal',{kk:'term',gk:'terminal'}),
+N('sh',3.4,0,1.3,1.3,.5,'orange','bash',{gk:'shell'}),
+N('path',3.4,3,1.1,1.1,1.1,'yellow','PATH',{kk:'doc',gk:'path'}),
+N('bin',7,3,1.1,1.1,1.1,'blue','/usr/bin/grep',{kk:'doc:code',gk:'programme'}),
+N('env',0,3,1.1,1.1,1.1,'teal','environnement',{kk:'doc',gk:'environnement'}),
+N('kid',7,0,1.3,1.3,.5,'teal','grep',{gk:'processus'})],
+steps:[
+{k:'co',t:'Lire et découper la ligne',show:['term','sh'],hl:['sh'],flows:[['term','sh','req']],
+code:sh('$ grep -i "erreur fatale" /var/log/*.log'),
+simple:'Le shell lit ta ligne et la découpe en mots : le premier est la commande, les suivants ses arguments.',
+p:'Quand tu appuies sur Entrée, bash reçoit la ligne et la découpe en mots, en tenant compte des guillemets : "erreur fatale" reste un seul mot. Le premier mot est la commande, les autres ses arguments. Le shell n’interprète pas les options comme -i : il les transmet telles quelles, c’est grep qui leur donnera un sens.',
+more:['Les guillemets doubles préservent les espaces mais laissent remplacer les variables ; les simples ne remplacent rien du tout.']},
+{k:'me',t:'Les expansions',hl:['sh'],set:{sh:{s:'/var/log/*.log → 3 fichiers'}},code:sh('$ echo /var/log/*.log\n/var/log/alternatives.log /var/log/bootstrap.log /var/log/dpkg.log\n$ echo "Bonjour $USER, tu es dans $(pwd)"\nBonjour alice, tu es dans /home/alice'),
+simple:'Avant de lancer quoi que ce soit, le shell remplace les motifs, les variables et les sous-commandes par leur valeur.',
+p:'Avant d’exécuter, bash transforme les mots. Les motifs comme *.log sont remplacés par la liste des fichiers correspondants (le globbing) : grep ne voit jamais l’étoile, il reçoit directement les noms. Les variables ($USER), les calculs ($((1+2))), et les sous-commandes ($(pwd)) sont aussi remplacés par leur résultat.',
+key:'C’est le shell, pas la commande, qui transforme *.log en liste de fichiers.',
+more:['Pour voir ce que le shell va réellement exécuter, on préfixe la commande par echo, ou on active set -x.']},
+{k:'me',t:'Trouver la commande : PATH',add:['path','bin'],set:{sh:{s:''}},hl:['path'],flows:[['sh','path','req',0],['path','bin','data',1]],
+code:sh('$ echo $PATH\n/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin\n$ type grep cd\ngrep is /usr/bin/grep\ncd is a shell builtin'),
+simple:'Le shell cherche le programme dans une liste de dossiers, la variable PATH, dans l’ordre.',
+p:'Si la commande n’est pas une primitive du shell (comme cd, qui doit changer le dossier du shell lui-même), bash cherche un fichier exécutable de ce nom dans chacun des dossiers de la variable PATH, dans l’ordre. Le premier trouvé gagne. Un programme qui n’est dans aucun de ces dossiers se lance avec son chemin, par exemple ./script.sh.',
+more:['« command not found » (commande introuvable) signifie simplement qu’aucun dossier du PATH ne contient de programme de ce nom.']},
+{k:'me',t:'Lancer avec l’environnement',add:['kid','env'],hl:['kid'],flows:[['sh','kid','ctl',0],['env','kid','data',1]],
+code:sh('$ LANG=C grep --help | head -1\nUsage: grep [OPTION]... PATTERNS [FILE]...\n$ env | head -3\nSHELL=/bin/bash\nHOME=/home/alice\nLANG=fr_FR.UTF-8'),
+simple:'Le shell lance le programme (fork puis exec) en lui transmettant ses arguments et ses variables d’environnement.',
+p:'Enfin, bash fait fork puis execve, en passant au nouveau programme deux listes : les arguments et les variables d’environnement. Ces variables (HOME, LANG, PATH…) sont héritées de parent en enfant. Préfixer une commande par VARIABLE=valeur ne la change que pour cette commande : ici, grep affiche son aide en anglais.',
+more:['Une variable définie avec export est transmise aux programmes lancés ensuite ; sans export, elle reste interne au shell.']},
+{k:'ca',t:'Les scripts',hl:['sh'],code:tx('#!/bin/bash\nset -euo pipefail\nfor f in /var/log/*.log; do\n    echo "$f : $(wc -l < "$f") lignes"\ndone','compter.sh'),
+simple:'Un script est une suite de commandes dans un fichier ; la première ligne dit quel programme doit le lire.',
+p:'Un script shell est un fichier texte qui contient des commandes. La première ligne, le shebang (#!), indique au noyau quel interpréteur lancer quand on l’exécute : ici /bin/bash. Il faut le rendre exécutable (chmod +x compter.sh) puis le lancer avec ./compter.sh. set -euo pipefail arrête le script à la première erreur au lieu de continuer à l’aveugle.',
+more:['shellcheck analyse un script et signale les erreurs classiques, comme une variable non protégée par des guillemets.']}],
+read:[
+{s:0,h:'Le shell, un programme comme un autre',b:[
+'Le shell est le programme qui fait l’interface entre toi et le système : il lit des commandes, les interprète, lance les programmes et affiche l’invite. bash est le plus répandu ; zsh est le shell par défaut de macOS, fish mise sur la simplicité, dash (très léger) sert aux scripts système sur Debian.',
+'Le shell ne fait que préparer : il découpe la ligne, la transforme, trouve le programme et le lance. Tout le reste est fait par le programme lui-même.',
+{table:[['Écriture','Ce que reçoit la commande'],['grep erreur fatale f','trois arguments : erreur, fatale, f'],['grep "erreur fatale" f','deux arguments : erreur fatale, f'],['grep \'$HOME\' f','le texte $HOME, sans remplacement'],['grep "$HOME" f','/home/alice']]}]},
+{s:1,h:'Les expansions',b:[
+'bash applique plusieurs transformations, dans un ordre précis :',
+{table:[['Expansion','Exemple','Résultat'],['accolades','fichier.{txt,bak}','fichier.txt fichier.bak'],['tilde','~/notes','/home/alice/notes'],['variables','$USER ou ${USER}','alice'],['sous-commande','$(date +%Y)','2026'],['arithmétique','$((3*4))','12'],['motifs (globbing)','*.log, photo?.jpg, [ab]*','les noms de fichiers correspondants']]},
+{warn:'Une variable non entourée de guillemets est découpée en mots après remplacement. rm $fichier avec fichier="mes notes.txt" tente de supprimer deux fichiers : mes et notes.txt. Prendre l’habitude d’écrire "$fichier".'}]},
+{s:2,h:'Trouver la commande',b:[
+'Pour chaque commande, bash cherche dans cet ordre :',
+{list:['un alias défini par l’utilisateur (alias ll="ls -l") ;','une fonction du shell ;','une primitive (builtin) : cd, echo, export, exit, type… ;','un programme dans les dossiers du PATH, en consultant d’abord sa mémoire des emplacements déjà trouvés.']},
+{code:sh('$ type -a ls\nls is aliased to `ls --color=auto\'\nls is /usr/bin/ls\n$ which python3\n/usr/bin/python3')},
+'Certaines commandes doivent être des primitives parce qu’elles modifient le shell lui-même : cd change son dossier courant, export ses variables. Lancées comme programmes séparés, elles ne changeraient que leur propre processus, qui disparaît aussitôt.',
+{note:'bash garde en mémoire l’emplacement des commandes déjà trouvées. Après avoir installé un programme du même nom ailleurs, hash -r lui fait oublier ce cache.'}]},
+{s:3,h:'Les variables d’environnement',b:[
+'L’environnement est une liste de paires NOM=valeur transmise à chaque programme au moment de execve. Les programmes s’en servent pour leurs réglages :',
+{table:[['Variable','Rôle'],['PATH','les dossiers où chercher les commandes'],['HOME','le dossier personnel'],['LANG, LC_*','la langue et les formats (dates, nombres)'],['EDITOR','l’éditeur à ouvrir (git, crontab…)'],['TZ','le fuseau horaire'],['USER, SHELL','l’utilisateur et son shell']]},
+{code:sh('$ export EDITOR=vim\n$ echo \'export PATH="$HOME/.local/bin:$PATH"\' >> ~/.bashrc')},
+'Les réglages permanents se placent dans ~/.bashrc (lu à chaque nouveau shell interactif) ou ~/.profile (lu à la connexion). Un programme ne peut pas modifier l’environnement de son parent : l’héritage va toujours du parent vers l’enfant.']},
+{s:4,h:'Écrire un script fiable',b:[
+'Un script commence par le shebang. Quand on l’exécute, le noyau lit cette première ligne et lance l’interpréteur indiqué en lui passant le fichier : le même mécanisme sert pour Python (#!/usr/bin/env python3) ou n’importe quel langage interprété.',
+{table:[['Option','Effet'],['set -e','arrêter le script dès qu’une commande échoue'],['set -u','traiter l’usage d’une variable non définie comme une erreur'],['set -o pipefail','faire échouer un pipeline si l’une de ses commandes échoue'],['set -x','afficher chaque commande avant de l’exécuter (débogage)']]},
+{code:sh('$ chmod +x compter.sh\n$ ./compter.sh\n/var/log/alternatives.log : 124 lignes\n/var/log/bootstrap.log : 1806 lignes\n/var/log/dpkg.log : 912 lignes')},
+{note:'#!/usr/bin/env bash cherche bash dans le PATH au lieu d’un chemin fixe, ce qui rend le script plus portable entre systèmes.'}]}],
+recap:['Le shell découpe la ligne en mots, en respectant les guillemets ; le premier mot est la commande.','Il remplace ensuite motifs, variables, sous-commandes et calculs : la commande reçoit le résultat.','Il cherche la commande parmi les alias, fonctions et primitives, puis dans les dossiers du PATH.','Il lance le programme avec fork et execve, en lui transmettant arguments et environnement.','Un script commence par un shebang ; set -euo pipefail le rend plus sûr.']});
+
+L({id:'flux-et-tubes',t:'Entrées, sorties et tubes',sub:'Brancher les programmes les uns sur les autres.',min:7,lvl:'Débutant',
+learn:['Nommer les trois flux standard et leurs numéros','Rediriger une sortie ou une erreur vers un fichier','Enchaîner des commandes avec un tube','Composer de petits outils pour répondre à une question'],pre:['le-shell'],
+refs:[['GNU Bash : Redirections','https://www.gnu.org/software/bash/manual/html_node/Redirections.html'],['Linux : pipe(7)','https://man7.org/linux/man-pages/man7/pipe.7.html'],['Linux : stdin(3)','https://man7.org/linux/man-pages/man3/stdin.3.html'],['Linux : dup(2)','https://man7.org/linux/man-pages/man2/dup.2.html']],
+wires:[['p','term'],['p','file'],['p','pipe'],['pipe','q']],
+nodes:[
+N('term',0,0,1.6,1.2,1.2,'violet','terminal',{kk:'term',gk:'terminal'}),
+N('p',3.6,1.4,1.3,1.3,.5,'orange','grep',{gk:'processus',s:'0 · 1 · 2'}),
+N('file',3.6,4.6,1.1,1.1,1.1,'yellow','erreurs.txt',{kk:'doc',gk:'fichier'}),
+N('pipe',7.2,1.6,1,1,.4,'teal','tube',{kk:'cube',gk:'tube'}),
+N('q',10.2,1.4,1.3,1.3,.5,'teal','sort',{gk:'processus'})],
+steps:[
+{k:'co',t:'Trois flux pour chaque programme',show:['term','p'],hl:['p'],flows:[['term','p','req',0],['p','term','res',1]],
+code:sh('$ ls -l /proc/self/fd   # extrait\nlrwx------ 1 alice alice 64 0 -> /dev/pts/0\nlrwx------ 1 alice alice 64 1 -> /dev/pts/0\nlrwx------ 1 alice alice 64 2 -> /dev/pts/0'),
+simple:'Chaque programme démarre avec trois fichiers ouverts : une entrée, une sortie et une sortie pour les erreurs.',
+p:'Tout programme démarre avec trois descripteurs ouverts : 0, l’entrée standard (stdin), d’où il lit ; 1, la sortie standard (stdout), où il écrit ses résultats ; 2, la sortie d’erreur (stderr), pour ses messages d’erreur. Dans un terminal, les trois mènent au terminal. Le programme n’a pas besoin de savoir où ils mènent réellement.',
+more:['/dev/pts/0 est le pseudo-terminal de la fenêtre en cours.']},
+{k:'me',t:'Rediriger vers un fichier',add:['file'],hl:['file'],flows:[['p','file','data']],
+code:sh('$ grep -r TODO src > todo.txt\n$ make 2> erreurs.txt\n$ make > journal.txt 2>&1\n$ sort < noms.txt'),
+simple:'Avec >, < et 2>, le shell branche les flux d’un programme sur des fichiers.',
+p:'Avant de lancer le programme (entre fork et exec), le shell peut rebrancher ses descripteurs. > fichier remplace la sortie standard par un fichier, >> ajoute à la fin, 2> redirige les erreurs, < lit l’entrée depuis un fichier. 2>&1 envoie les erreurs au même endroit que la sortie standard. Le programme écrit comme d’habitude sur 1 ou 2, sans savoir que c’est un fichier.',
+warn:'> vide le fichier avant d’écrire. Une faute de frappe comme sort fichier > fichier efface le fichier avant même que sort ne le lise.'},
+{k:'co',t:'Le tube : brancher deux programmes',add:['pipe','q'],rm:['file'],hl:['pipe'],flows:[['p','pipe','data',0],['pipe','q','data',1],['q','term','res',2]],
+code:sh('$ journalctl -u ssh --since today | grep "Failed password" | wc -l\n47'),
+simple:'Le symbole | branche la sortie d’un programme sur l’entrée du suivant.',
+p:'Avec |, le shell crée un tube (pipe) : un petit tampon dans le noyau, avec une entrée et une sortie. Il lance les deux programmes en même temps, la sortie standard du premier branchée sur l’entrée du tube, l’entrée standard du second sur sa sortie. Les données circulent au fur et à mesure, sans fichier intermédiaire.',
+key:'Les deux programmes d’un tube tournent en parallèle ; le noyau les fait attendre l’un l’autre si le tube est vide ou plein.',
+more:['Le tube a une capacité limitée (64 Kio par défaut) : si le second programme est lent, le premier est mis en pause quand le tube est plein.']},
+{k:'ca',t:'Composer de petits outils',hl:['p','q'],code:sh('$ awk \'{print $1}\' access.log | sort | uniq -c | sort -rn | head -3\n   1840 203.0.113.54\n    912 198.51.100.7\n    455 192.0.2.33'),
+simple:'En enchaînant de petits outils qui font chacun une chose, on répond à des questions compliquées en une ligne.',
+p:'La philosophie Unix : des outils simples, qui font une seule chose et lisent et écrivent du texte, qu’on assemble avec des tubes. Ici, en une ligne : extraire la première colonne d’un journal web (l’adresse du client), trier, compter les doublons, trier par nombre, garder les trois premiers. On obtient les trois adresses qui ont fait le plus de requêtes.',
+more:['tee écrit ce qu’il reçoit à la fois dans un fichier et sur sa sortie : commande | tee copie.txt | autre-commande.']}],
+read:[
+{s:0,h:'Les trois flux standard',b:[
+{table:[['Descripteur','Nom','Par défaut','Sert à'],['0','entrée standard (stdin)','le clavier, via le terminal','lire les données'],['1','sortie standard (stdout)','le terminal','écrire les résultats'],['2','sortie d’erreur (stderr)','le terminal','écrire les erreurs et diagnostics']]},
+'Séparer les résultats des erreurs a une grande utilité : on peut envoyer les résultats dans un fichier ou vers un autre programme, tout en continuant à voir les erreurs à l’écran.',
+'Les descripteurs ouverts par un processus se voient dans /proc/PID/fd. Chaque fichier ouvert ensuite reçoit le plus petit numéro libre : 3, puis 4, et ainsi de suite, comme on l’a vu avec strace au chapitre Noyau.']},
+{s:1,h:'Les redirections',b:[
+{table:[['Écriture','Effet'],['cmd > f','sortie standard vers f (vidé avant)'],['cmd >> f','sortie standard ajoutée à la fin de f'],['cmd 2> f','erreurs vers f'],['cmd > f 2>&1','sortie et erreurs vers f'],['cmd &> f','pareil, en raccourci bash'],['cmd < f','entrée standard depuis f'],['cmd 2> /dev/null','jeter les erreurs']]},
+'L’ordre compte : > f 2>&1 envoie les deux vers f, alors que 2>&1 > f envoie les erreurs vers l’ancienne sortie (le terminal) et seulement la sortie standard vers f. Le shell applique les redirections de gauche à droite, chacune avec l’appel système dup2.',
+{code:sh('$ cat <<FIN > config.ini\n[serveur]\nport = 8080\nFIN')},
+'Cette dernière forme, le « here document », fournit plusieurs lignes en entrée standard, pratique dans les scripts.']},
+{s:2,h:'Les tubes',b:[
+'Pour une commande comme a | b, le shell :',
+{list:['crée un tube avec l’appel système pipe, qui fournit deux descripteurs : une extrémité d’écriture et une de lecture ;','fait fork pour a, branche sa sortie standard sur l’écriture du tube, puis exec a ;','fait fork pour b, branche son entrée standard sur la lecture du tube, puis exec b ;','ferme ses propres copies des extrémités et attend les deux.']},
+'Quand a se termine, le tube est fermé côté écriture : b lit alors une fin de fichier et peut se terminer à son tour. Si b se termine avant (comme head après dix lignes), a reçoit le signal SIGPIPE à sa prochaine écriture, et s’arrête.',
+{note:'Le code de sortie d’un pipeline est celui de sa dernière commande. set -o pipefail, dans un script, le fait échouer si n’importe laquelle échoue.'}]},
+{s:3,h:'Composer des outils',b:[
+'Une poignée d’outils couvre l’essentiel des besoins de traitement de texte :',
+{table:[['Outil','Rôle'],['grep','garder les lignes qui correspondent à un motif'],['cut, awk','extraire des colonnes'],['sort','trier (-n numérique, -r inverse)'],['uniq -c','compter les lignes identiques consécutives'],['wc -l','compter les lignes'],['head, tail','garder le début ou la fin (tail -f suit un fichier en direct)'],['sed','remplacer du texte'],['xargs','transformer des lignes en arguments pour une autre commande'],['tee','dupliquer le flux vers un fichier']]},
+{code:sh('$ find . -name "*.tmp" -mtime +7 | xargs rm -v\n$ grep -c " 500 " /var/log/nginx/access.log')},
+'Cette approche a fait le succès d’Unix et reste au cœur du travail en ligne de commande : plutôt qu’un gros programme pour chaque question, des briques simples qu’on recombine à volonté.']}],
+recap:['Chaque programme a trois flux : entrée (0), sortie (1) et erreurs (2).','>, >>, 2> et < rebranchent ces flux sur des fichiers ; 2>&1 réunit sortie et erreurs.','Un tube | relie la sortie d’un programme à l’entrée du suivant ; les deux tournent en parallèle.','Le code de sortie d’un pipeline est celui de la dernière commande, sauf avec pipefail.','De petits outils (grep, sort, uniq, awk) assemblés par des tubes répondent à des questions complexes.']});
+//@@GLOSS
+path:G('PATH','La variable qui liste les dossiers où le shell cherche les commandes, dans l’ordre.',['PATH','$PATH'],null,'echo $PATH'),
+environnement:G('Variables d’environnement','Des paires NOM=valeur transmises par chaque processus à ses enfants : HOME, LANG, PATH…',['environnement','variables d’environnement','variable d’environnement','export'],null,'env'),
+expansion:G('Expansion','La transformation par le shell des motifs, variables et sous-commandes avant de lancer une commande.',['expansion','expansions','globbing']),
+primitive:G('Primitive du shell','Une commande exécutée par le shell lui-même, sans lancer de programme : cd, export, echo…',['primitive','primitives','builtin']),
+shebang:G('Shebang','La première ligne d’un script, commençant par #!, qui indique l’interpréteur à utiliser.',['shebang','#!']),
+fluxstd:G('Flux standard','Les trois descripteurs de tout programme : entrée (0), sortie (1) et erreurs (2).',['entrée standard','sortie standard','sortie d’erreur','stdin','stdout','stderr']),
+redirection:G('Redirection','Le rebranchement d’un flux d’un programme vers ou depuis un fichier : >, >>, 2>, <.',['redirection','redirections']),
+tube:G('Tube (pipe)','Un tampon du noyau qui relie la sortie d’un programme à l’entrée d’un autre ; s’écrit |.',['tube','tubes','pipe','pipeline'])
