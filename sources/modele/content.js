@@ -35,6 +35,10 @@ read:[
 {s:3,h:'Les sources',b:[
 'Chaque affirmation vient d’une documentation officielle, et chaque sortie de commande d’un essai réel. Les liens sont en bas de chaque leçon, dans « Sources officielles ».',
 {warn:'Quand un point n’a pas pu être testé, le texte le dit. Un exemple qui n’a pas été lancé est présenté comme tel.'}]}],
+quiz:[
+{q:'À quoi sert la phrase « En clair » d’une étape ?',c:['À donner la commande exacte','À dire l’idée sans vocabulaire technique','À citer la source officielle'],r:1,e:'« En clair » résume l’étape sans jargon ; le paragraphe précise ensuite.'},
+{q:'Comment ouvrir la fiche d’un élément du schéma ?',c:['En le touchant','Avec la touche R','En lisant le récap'],r:0,e:'Chaque élément du schéma ouvre sa fiche de glossaire ; R rejoue l’animation.'},
+{q:'D’où viennent les sorties de commandes montrées ?',c:['D’un exemple écrit à la main','D’un essai réel, scripté et daté','D’une simulation dans la page'],r:1,e:'Chaque sortie vient d’un essai réel ; le bandeau du terminal donne l’outil, sa version et la date.'}],
 recap:['Une leçon se lit deux fois : la scène pour voir, le cours détaillé pour comprendre.','Chaque étape commence par une phrase « En clair ».','Chaque élément du schéma ouvre une fiche du glossaire.','Chaque affirmation renvoie à une source officielle ou à un essai réel.'],
 nodes:[
 N('lecteur',0,1.4,1.2,1.2,1.3,'orange','toi',{kk:'person',gk:'lecteur'}),

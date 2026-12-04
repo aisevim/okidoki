@@ -5,7 +5,9 @@ Ce fichier a été créé par outils/nouvelle_formation.py. Il a trois parties :
   2. THÈME : police, couleurs, scène, logo, mouvements. Hérité de PID 1 (circuit imprimé) :
      à remplacer par un thème propre au sujet (voir METHODE.md, « Thème »).
      Chaque bloc à adapter est marqué « THÈME — à remplacer ».
-  3. MOTEUR : réglages communs à toutes les formations. Ne pas toucher sans raison.
+  3. MOTEUR : réglages communs à toutes les formations. Ne pas toucher sans raison ;
+     les ajouts partagés par toutes les formations récentes sont dans moteur/commun.py.
+  Variables de thème facultatives pour la scène « graphe » : G2D_STYLE ('rail' ou 'fiche'), G2D_FONT.
 """
 # ================= IDENTITÉ =================
 ID = '__ID__'                    # identifiant : dossier du site, clé localStorage
@@ -552,5 +554,8 @@ rep("  $('pills').innerHTML=[les.min+' min',les.lvl,tf('{n} étapes',{n})].map(t
     "$('prereq').innerHTML=pr.length?tr('Avant cette leçon')+(LANG==='fr'?' : ':': ')+pr.map(j=>`<a class=\"xref\" href=\"#${LS[j].id}\">${esc(LS[j].t)}</a>${lessonDone(j)?` <small>✓ ${tr('lue')}</small>`:''}`).join(', '):'';}")
 
 out = ROOT / 'index.html'
+# ajouts communs : code en ligne, scènes (iso, graphe, séquence, anatomie, états), terminal à essayer,
+# quiz et questions de rappel, bandeau d'essai, simplifications, mouvement réduit, résumé de scène (moteur/commun.py)
+exec((ROOT.parent / 'moteur' / 'commun.py').read_text())
 out.write_text(s)
 print('built', len(s))

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: nouveau-sujet-dns
+expected_outcome: |
+  Avant d'écrire la moindre leçon, la réponse cadre (questions sur le public, l'objectif, l'environnement, la durée), annonce l'étude de la documentation officielle et des formations existantes, propose plusieurs façons d'expliquer adaptées à un protocole (dont un diagramme de séquence) et plusieurs thèmes, puis demande l'avis.

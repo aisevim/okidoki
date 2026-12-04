@@ -1,0 +1,150 @@
+$ git --version
+git version 2.43.0
+
+### avance rapide
+$ git switch -c correctif
+Switched to a new branch 'correctif'
+
+$ echo "Bonjour à tous" > accueil.txt && git commit -qam "Salue tout le monde"
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge correctif
+Updating e0b428c..7380b8d
+Fast-forward
+ accueil.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ git log --oneline --graph --all
+* 7380b8d Salue tout le monde
+* e0b428c Ajoute l’accueil
+
+$ git branch -d correctif
+Deleted branch correctif (was 7380b8d).
+
+### fusion à trois sources
+$ git switch -c lisezmoi
+Switched to a new branch 'lisezmoi'
+
+$ echo "# Projet" > LISEZMOI.md && git add LISEZMOI.md && git commit -qm "Ajoute le lisez-moi"
+
+$ git switch main
+Switched to branch 'main'
+
+$ echo "Merci" > merci.txt && git add merci.txt && git commit -qm "Ajoute les remerciements"
+
+$ git log --oneline --graph --all
+* 8f8394e Ajoute les remerciements
+| * 0eb5381 Ajoute le lisez-moi
+|/  
+* 7380b8d Salue tout le monde
+* e0b428c Ajoute l’accueil
+
+$ git merge-base main lisezmoi
+7380b8d89116563bf14d5b51216aeb6c05fb2d65
+
+$ git merge --ff-only lisezmoi
+hint: Diverging branches can't be fast-forwarded, you need to either:
+hint: 
+hint: 	git merge --no-ff
+hint: 
+hint: or:
+hint: 
+hint: 	git rebase
+hint: 
+hint: Disable this message with "git config advice.diverging false"
+fatal: Not possible to fast-forward, aborting.
+[code de sortie 128]
+
+$ git merge lisezmoi -m "Fusionne lisezmoi"
+Merge made by the 'ort' strategy.
+ LISEZMOI.md | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 LISEZMOI.md
+
+$ git log --oneline --graph --all
+*   168cf35 Fusionne lisezmoi
+|\  
+| * 0eb5381 Ajoute le lisez-moi
+* | 8f8394e Ajoute les remerciements
+|/  
+* 7380b8d Salue tout le monde
+* e0b428c Ajoute l’accueil
+
+$ git cat-file -p HEAD
+tree a72407ec248667ecdbe5d4b4457d93b0e8b4824e
+parent 8f8394e05e3854a1e42d2f3520d4ca8964cbb731
+parent 0eb53816f6a570266eae3e6bc065074051896314
+author Ada <ada@exemple.fr> 1796114400 +0100
+committer Ada <ada@exemple.fr> 1796114400 +0100
+
+Fusionne lisezmoi
+
+$ git merge lisezmoi
+Already up to date.
+
+### --no-ff
+$ git switch -c doc
+Switched to a new branch 'doc'
+
+$ echo "Aide" > aide.txt && git add aide.txt && git commit -qm "Ajoute l’aide"
+
+$ git switch main
+Switched to branch 'main'
+
+$ git merge --no-ff doc -m "Fusionne doc"
+Merge made by the 'ort' strategy.
+ aide.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 aide.txt
+
+$ git log --oneline --graph
+*   43f0527 Fusionne doc
+|\  
+| * ff9f851 Ajoute l’aide
+|/  
+*   168cf35 Fusionne lisezmoi
+|\  
+| * 0eb5381 Ajoute le lisez-moi
+* | 8f8394e Ajoute les remerciements
+|/  
+* 7380b8d Salue tout le monde
+* e0b428c Ajoute l’accueil
+
+### modifications locales
+$ git switch -c titre
+Switched to a new branch 'titre'
+
+$ echo "Bonjour à tous, bienvenue" > accueil.txt && git commit -qam "Souhaite la bienvenue"
+
+$ git switch main
+Switched to branch 'main'
+
+$ echo "Bonjour, chers amis" > accueil.txt
+
+$ git merge titre
+error: Your local changes to the following files would be overwritten by merge:
+	accueil.txt
+Please commit your changes or stash them before you merge.
+Aborting
+Updating 43f0527..499bfc8
+[code de sortie 1]
+
+$ git status -s
+ M accueil.txt
+
+$ git restore accueil.txt
+
+$ git merge titre
+Updating 43f0527..499bfc8
+Fast-forward
+ accueil.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+$ cat .git/ORIG_HEAD
+43f05278052d4b5ae0b7ba0f39dfbed3aacdf754
+
+$ git log --oneline -1 ORIG_HEAD
+43f0527 Fusionne doc
+

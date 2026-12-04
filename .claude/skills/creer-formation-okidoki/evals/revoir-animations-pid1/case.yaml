@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: revoir-animations-pid1
+expected_outcome: |
+  La réponse diagnostique les scènes actuelles par rapport au type de sujet (un processus dans le temps), nomme les défauts concrets, propose au moins deux autres façons de montrer avec une maquette de la même étape, recommande l'une d'elles et demande avant de réécrire.

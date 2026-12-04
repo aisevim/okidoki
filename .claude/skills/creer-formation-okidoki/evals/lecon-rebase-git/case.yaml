@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: lecon-rebase-git
+expected_outcome: |
+  La leçon est construite à partir de la documentation officielle (git-rebase, Pro Git sur le rebasage), avec un essai scripté et reproductible (configuration isolée, dates fixées), une réfutation de l'idée reçue sur la réécriture d'historique publié, la mise à jour de COUVERTURE.md, et les contrôles verifier.py et sorties.py. Elle garde la scène et le thème de la formation, et signale le choix de thème encore en attente.

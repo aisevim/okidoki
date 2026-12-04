@@ -21,7 +21,10 @@ async def lancer(p):
 
 REPERE = '/* ---------- resolve cumulative state ---------- */'
 SONDE = ("window.__programme=()=>({CH,LS:LS.map(l=>({id:l.id,ch:l.ch,n:l.steps.length,min:l.min,t:l.t,"
-         "texte:JSON.stringify([l.t,l.sub,l.learn,l.steps.map(s=>[s.t,s.simple,s.p,s.more,s.deep]),l.read,l.recap])}))});\n")
+         "texte:JSON.stringify([l.t,l.sub,l.learn,l.steps.map(s=>[s.t,s.simple,s.p,s.more,s.deep]),l.read,l.recap]),"
+         "essai:l.essai||null,nq:(l.quiz||[]).length,"
+         "nsh:l.steps.filter(s=>s.code&&s.code.lang==='sh'&&!/^#\\s*non testé/i.test(s.code.text||'')).length,"
+         "cols:[...new Set(l.nodes.map(n=>n.c))].map(c=>[c,(typeof COL!=='undefined'&&COL[c])||c])}))});\n")
 
 
 def page_locale(chemin, sonde=False):

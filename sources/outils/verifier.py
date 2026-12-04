@@ -5,8 +5,10 @@
 Pour chaque leçon : une section de cours par étape, un cas ou des idées reçues, des sources, un récap,
 le lien « Lire le cours détaillé » à chaque étape, une fiche de glossaire pour chaque élément du schéma.
 La page est aussi ouverte en anglais pour repérer les erreurs JavaScript.
+Sorties : si sources/<id>/essais/ existe, chaque sortie montrée doit venir d'un essai (voir sorties.py).
 Couverture (sources/<id>/COUVERTURE.md, voir couverture.py) : chaque notion de la documentation
 officielle est rattachée à une leçon existante ou écartée avec une raison.
+Règles du moteur commun (voir regles.py) : quiz, essais déclarés et versionnés, mouvement réduit, contrastes.
 Code de sortie 1 s'il y a un problème.
 """
 import asyncio, sys, pathlib
@@ -14,6 +16,8 @@ from playwright.async_api import async_playwright
 from navigateur import lancer, page_locale, RACINE
 from programme import lire_lecons
 import couverture
+import sorties
+import regles
 
 
 async def verifier(cid):
@@ -46,6 +50,10 @@ async def verifier(cid):
                     if 'Pas encore de fiche' in t:
                         bad.append(('fiche de glossaire manquante', r[0], nid))
                 await pg.keyboard.press('Escape')
+        commun = await pg.evaluate("()=>!!document.getElementById('calmeBtn')")
+        pbr, avr = [], []
+        if commun:
+            pbr, avr = await regles.controler(b, page_locale(page), (await lire_lecons(page))['LS'], cid)
         await b.close()
     print('leçons', len(ids), '· problèmes', len(bad))
     for x in bad[:30]:
@@ -59,7 +67,18 @@ async def verifier(cid):
         print('  problème :', x)
     for x in avc[:30]:
         print('  avertissement :', x)
-    return not bad and not errs and not pbc
+    n, absentes = sorties.comparer(cid)
+    if n is not None:
+        print(f'sorties : {n} lignes comparées aux essais · {len(absentes)} absentes')
+        for x in absentes[:20]:
+            print('  problème :', x)
+    if commun:
+        print(f'règles (quiz, essais, mouvement réduit, contrastes) : problèmes {len(pbr)} · avertissements {len(avr)}')
+        for x in pbr[:30]:
+            print('  problème :', x)
+        for x in avr[:30]:
+            print('  avertissement :', x)
+    return not bad and not errs and not pbc and not absentes and not pbr
 
 
 if __name__ == '__main__':
